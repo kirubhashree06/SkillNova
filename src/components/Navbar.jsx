@@ -12,7 +12,7 @@ import {
   FiInfo,
   FiUser,
 } from 'react-icons/fi';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../context/AuthContext';
 import Button from './Button';
 
 function getInitials(name = 'SN') {
@@ -149,7 +149,7 @@ export default function Navbar() {
             </a>
             {isAuthenticated && (
               <NavLink
-                to="/dashboard"
+                to={getDashboardRoute(currentUser?.role)}
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               >
                 Dashboard
@@ -237,7 +237,7 @@ export default function Navbar() {
           </a>
           {isAuthenticated && (
             <>
-              <NavLink to="/dashboard" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
+              <NavLink to={getDashboardRoute(currentUser?.role)} className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
                 <FiGrid /> <span>Dashboard</span>
               </NavLink>
               <NavLink to="/profile" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>

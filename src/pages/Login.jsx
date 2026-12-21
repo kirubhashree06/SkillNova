@@ -11,8 +11,29 @@ import {
   FiAlertCircle,
   FiCheckCircle,
 } from 'react-icons/fi';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../context/AuthContext';
 import Button from '../components/Button';
+
+const ROLE_OPTIONS = [
+  {
+    id: 'student',
+    label: 'Student',
+    email: 'demo@skillnova.io',
+    desc: 'Courses & learning progress',
+  },
+  {
+    id: 'instructor',
+    label: 'Instructor',
+    email: 'instructor@skillnova.io',
+    desc: 'Course studio & students',
+  },
+  {
+    id: 'admin',
+    label: 'Admin',
+    email: 'admin@skillnova.io',
+    desc: 'Users, approvals & analytics',
+  },
+];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,6 +57,7 @@ export default function Login() {
   const location = useLocation();
   const redirectTo = location.state?.from || '/dashboard';
 
+  const [selectedRole, setSelectedRole] = useState('student');
   const [form, setForm] = useState({
     email: '',
     password: '',
@@ -71,6 +93,7 @@ export default function Login() {
       email: form.email,
       password: form.password,
       rememberMe: form.rememberMe,
+      role: selectedRole,
     });
 
     if (!result.ok) {
@@ -78,26 +101,37 @@ export default function Login() {
       return;
     }
 
-    navigate(redirectTo, { replace: true });
+    const roleHome = getDashboardRoute(result.role);
+    const target =
+      location.state?.from && selectedRole === 'student'
+        ? location.state.from
+        : roleHome;
+    navigate(target, { replace: true });
   };
+
+  const activeRoleMeta =
+    ROLE_OPTIONS.find((item) => item.id === selectedRole) || ROLE_OPTIONS[0];
 
   const handleFillDemo = () => {
     setForm({
-      email: 'demo@skillnova.io',
+      email: activeRoleMeta.email,
       password: 'SkillNova123',
       rememberMe: true,
     });
     setErrors({});
     setAuthError('');
     setForgotMessage('');
-    addToast('Demo credentials filled! Click Login to explore.', 'info');
+    addToast(
+      `Demo ${activeRoleMeta.label} credentials filled! Click Login to explore.`,
+      'info'
+    );
   };
 
   const handleForgotPassword = (e) => {
     e.preventDefault();
     setAuthError('');
     setForgotMessage(
-      'Demo mode: Password reset emails require a backend server. Use demo@skillnova.io / SkillNova123 or create a new account.'
+      `Demo mode: Password reset emails require a backend server. Use ${activeRoleMeta.email} / SkillNova123 or create a new account.`
     );
   };
 
@@ -143,6 +177,55 @@ export default function Login() {
             </div>
 
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
+              <div className="form-group">
+                <span className="form-label">Select Demo Role (Frontend Only)</span>
+                <div
+                  role="radiogroup"
+                  aria-label="Demo login role"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gap: 8,
+                  }}
+                >
+                  {ROLE_OPTIONS.map((role) => {
+                    const active = selectedRole === role.id;
+                    return (
+                      <button
+                        key={role.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setSelectedRole(role.id);
+                          setAuthError('');
+                        }}
+                        style={{
+                          padding: '9px 8px',
+                          borderRadius: 'var(--radius-sm)',
+                          fontSize: '0.84rem',
+                          fontWeight: 600,
+                          border: active
+                            ? '1px solid var(--accent-cyan)'
+                            : '1px solid var(--glass-border)',
+                          background: active
+                            ? 'linear-gradient(135deg, rgba(139,92,246,0.28), rgba(6,182,212,0.22))'
+                            : 'rgba(8, 11, 22, 0.56)',
+                          color: active ? '#FFFFFF' : 'var(--text-secondary)',
+                          transition: 'all 180ms ease',
+                        }}
+                      >
+                        {role.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  Redirects to <code className="mono">{getDashboardRoute(selectedRole)}</code> ·{' '}
+                  {activeRoleMeta.desc}
+                </span>
+              </div>
+
               {authError && (
                 <div className="form-alert error" role="alert">
                   <FiAlertCircle style={{ flexShrink: 0 }} />
@@ -250,9 +333,11 @@ export default function Login() {
 
             <div className="demo-creds-box">
               <div>
-                <div style={{ color: '#FFFFFF', fontWeight: 600 }}>Demo Student Account</div>
+                <div style={{ color: '#FFFFFF', fontWeight: 600 }}>
+                  Demo {activeRoleMeta.label} Account
+                </div>
                 <div className="mono" style={{ fontSize: '0.75rem' }}>
-                  demo@skillnova.io · SkillNova123
+                  {activeRoleMeta.email} · SkillNova123
                 </div>
               </div>
               <Button variant="outline" size="sm" onClick={handleFillDemo}>

@@ -18,6 +18,8 @@ import CourseDetails from './pages/CourseDetails';
 import Learning from './pages/Learning';
 import Explore from './pages/Explore';
 import Profile from './pages/Profile';
+import InstructorDashboard from './pages/instructor/InstructorDashboard';
+import AdminDashboard from './pages/admin/AdminDashboard';
 
 /** Lightweight animated background particles */
 function ParticleBackdrop() {
@@ -169,16 +171,18 @@ function RequireAuth({ children }) {
 function AppLayout() {
   const { pathname } = useLocation();
   const isLearningRoute = pathname.startsWith('/learning/');
+  const isRoleDashboard =
+    pathname.startsWith('/instructor/') || pathname.startsWith('/admin/');
 
   return (
     <>
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
-      <ParticleBackdrop />
-      <CursorGlow />
+      {!isRoleDashboard && <ParticleBackdrop />}
+      {!isRoleDashboard && <CursorGlow />}
       <ScrollEffects />
-      <Navbar />
+      {!isRoleDashboard && <Navbar />}
       <div id="main-content" tabIndex={-1} className="app-main-region">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -192,6 +196,30 @@ function AppLayout() {
             element={
               <RequireAuth>
                 <Dashboard />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/student/dashboard"
+            element={
+              <RequireAuth>
+                <Dashboard />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/instructor/dashboard"
+            element={
+              <RequireAuth>
+                <InstructorDashboard />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <RequireAuth>
+                <AdminDashboard />
               </RequireAuth>
             }
           />
@@ -214,7 +242,7 @@ function AppLayout() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
-      {!isLearningRoute && <Footer />}
+      {!isLearningRoute && !isRoleDashboard && <Footer />}
     </>
   );
 }
