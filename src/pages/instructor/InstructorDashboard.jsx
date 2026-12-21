@@ -68,14 +68,31 @@ const EMPTY_COURSE_FORM = {
   status: 'Draft',
 };
 
-export default function InstructorDashboard() {
+export default function InstructorDashboard({
+  embedded = false,
+  activeTab: controlledTab,
+  onSelectTab: controlledOnSelectTab,
+  globalSearch: controlledSearch,
+  onUpdateBadges,
+}) {
   const { currentUser, logout, addToast } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('overview');
+  const [internalTab, setInternalTab] = useState('overview');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [globalSearch, setGlobalSearch] = useState('');
+  const [internalSearch, setInternalSearch] = useState('');
+
+  const activeTab = embedded && controlledTab ? controlledTab : internalTab;
+  const setActiveTab = (tab) => {
+    if (embedded && controlledOnSelectTab) {
+      controlledOnSelectTab(tab);
+    } else {
+      setInternalTab(tab);
+    }
+  };
+  const globalSearch = embedded && controlledSearch !== undefined ? controlledSearch : internalSearch;
+  const setGlobalSearch = setInternalSearch;
 
   // Persisted demo states
   const [courses, setCourses] = useState(() => readLS(STORAGE_KEYS.COURSES, INITIAL_DEMO_COURSES));
@@ -121,6 +138,12 @@ export default function InstructorDashboard() {
   useEffect(() => writeLS(STORAGE_KEYS.SETTINGS, settings), [settings]);
 
   const unreadCount = messages.filter((m) => m.unread).length;
+
+  useEffect(() => {
+    if (embedded && onUpdateBadges) {
+      onUpdateBadges({ messages: unreadCount });
+    }
+  }, [embedded, onUpdateBadges, unreadCount]);
   const studentsList = useMemo(
     () => INITIAL_DEMO_USERS.filter((u) => u.role === 'student'),
     []
@@ -342,37 +365,8 @@ export default function InstructorDashboard() {
   const reviewAssignment = assignments.find((a) => a.id === reviewAssignmentId);
   const maxTrend = Math.max(...ENROLLMENT_TREND.map((d) => d.students));
 
-  return (
-    <div className={`sn-dash-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
-      <InstructorSidebar
-        activeTab={activeTab}
-        onSelectTab={(tab) => {
-          if (tab === 'create' && activeTab !== 'create') {
-            setEditingCourseId(null);
-            setCourseForm(EMPTY_COURSE_FORM);
-            setCourseFormErrors({});
-          }
-          setActiveTab(tab);
-        }}
-        collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((c) => !c)}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-        unreadCount={unreadCount}
-        onLogout={handleLogout}
-      />
-
-      <div className="sn-dash-main">
-        <InstructorNavbar
-          user={{ fullName: settings.displayName }}
-          searchQuery={globalSearch}
-          onSearchChange={setGlobalSearch}
-          unreadCount={unreadCount}
-          onOpenMobile={() => setMobileOpen(true)}
-          onOpenMessages={() => setActiveTab('messages')}
-        />
-
-        <main className="sn-dash-content">
+  const mainContent = (
+    <main className={embedded ? '' : 'sn-dash-content'} style={embedded ? { display: 'flex', flexDirection: 'column', gap: 24 } : undefined}>
           {/* OVERVIEW */}
           {activeTab === 'overview' && (
             <>
@@ -1157,8 +1151,6 @@ export default function InstructorDashboard() {
               </form>
             </>
           )}
-        </main>
-      </div>
 
       {/* VIEW COURSE MODAL */}
       {viewingCourse && (
@@ -1252,6 +1244,43 @@ export default function InstructorDashboard() {
           </div>
         </div>
       )}
+    </main>
+  );
+
+  if (embedded) {
+    return mainContent;
+  }
+
+  return (
+    <div className={`sn-dash-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
+      <InstructorSidebar
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          if (tab === 'create' && activeTab !== 'create') {
+            setEditingCourseId(null);
+            setCourseForm(EMPTY_COURSE_FORM);
+            setCourseFormErrors({});
+          }
+          setActiveTab(tab);
+        }}
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed((c) => !c)}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+        unreadCount={unreadCount}
+        onLogout={handleLogout}
+      />
+      <div className="sn-dash-main">
+        <InstructorNavbar
+          user={{ fullName: settings.displayName }}
+          searchQuery={globalSearch}
+          onSearchChange={setGlobalSearch}
+          unreadCount={unreadCount}
+          onOpenMobile={() => setMobileOpen(true)}
+          onOpenMessages={() => setActiveTab('messages')}
+        />
+        {mainContent}
+      </div>
     </div>
   );
 }

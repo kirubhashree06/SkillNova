@@ -6,20 +6,18 @@ import {
   Navigate,
   useLocation,
 } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider, useAuth, getDashboardRoute } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
-import Dashboard from './pages/Dashboard';
+import UnifiedDashboard from './pages/UnifiedDashboard';
 import Courses from './pages/Courses';
 import CourseDetails from './pages/CourseDetails';
 import Learning from './pages/Learning';
 import Explore from './pages/Explore';
 import Profile from './pages/Profile';
-import InstructorDashboard from './pages/instructor/InstructorDashboard';
-import AdminDashboard from './pages/admin/AdminDashboard';
 
 /** Lightweight animated background particles */
 function ParticleBackdrop() {
@@ -168,11 +166,26 @@ function RequireAuth({ children }) {
   return children;
 }
 
+function RequireRole({ allowedRoles, children }) {
+  const { isAuthenticated, userRole } = useAuth();
+  const location = useLocation();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+  }
+  if (!allowedRoles.includes(userRole)) {
+    return <Navigate to={getDashboardRoute(userRole)} replace />;
+  }
+  return children;
+}
+
 function AppLayout() {
   const { pathname } = useLocation();
   const isLearningRoute = pathname.startsWith('/learning/');
   const isRoleDashboard =
-    pathname.startsWith('/instructor/') || pathname.startsWith('/admin/');
+    pathname === '/dashboard' ||
+    pathname.startsWith('/student/') ||
+    pathname.startsWith('/instructor/') ||
+    pathname.startsWith('/admin/');
 
   return (
     <>
@@ -195,32 +208,32 @@ function AppLayout() {
             path="/dashboard"
             element={
               <RequireAuth>
-                <Dashboard />
+                <UnifiedDashboard />
               </RequireAuth>
             }
           />
           <Route
             path="/student/dashboard"
             element={
-              <RequireAuth>
-                <Dashboard />
-              </RequireAuth>
+              <RequireRole allowedRoles={['student']}>
+                <UnifiedDashboard />
+              </RequireRole>
             }
           />
           <Route
             path="/instructor/dashboard"
             element={
-              <RequireAuth>
-                <InstructorDashboard />
-              </RequireAuth>
+              <RequireRole allowedRoles={['instructor']}>
+                <UnifiedDashboard />
+              </RequireRole>
             }
           />
           <Route
             path="/admin/dashboard"
             element={
-              <RequireAuth>
-                <AdminDashboard />
-              </RequireAuth>
+              <RequireRole allowedRoles={['admin']}>
+                <UnifiedDashboard />
+              </RequireRole>
             }
           />
           <Route

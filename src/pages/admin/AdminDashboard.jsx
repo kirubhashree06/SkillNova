@@ -61,14 +61,31 @@ function writeLS(key, value) {
   }
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({
+  embedded = false,
+  activeTab: controlledTab,
+  onSelectTab: controlledOnSelectTab,
+  globalSearch: controlledSearch,
+  onUpdateBadges,
+}) {
   const { currentUser, logout, addToast } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('overview');
+  const [internalTab, setInternalTab] = useState('overview');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [globalSearch, setGlobalSearch] = useState('');
+  const [internalSearch, setInternalSearch] = useState('');
+
+  const activeTab = embedded && controlledTab ? controlledTab : internalTab;
+  const setActiveTab = (tab) => {
+    if (embedded && controlledOnSelectTab) {
+      controlledOnSelectTab(tab);
+    } else {
+      setInternalTab(tab);
+    }
+  };
+  const globalSearch = embedded && controlledSearch !== undefined ? controlledSearch : internalSearch;
+  const setGlobalSearch = setInternalSearch;
 
   const [users, setUsers] = useState(() => readLS(STORAGE_KEYS.USERS, INITIAL_DEMO_USERS));
   const [courses, setCourses] = useState(() => readLS(STORAGE_KEYS.COURSES, INITIAL_DEMO_COURSES));
@@ -113,6 +130,15 @@ export default function AdminDashboard() {
   const pendingCourses = useMemo(() => courses.filter((c) => c.status === 'Pending'), [courses]);
   const activeCourses = useMemo(() => courses.filter((c) => c.status === 'Published'), [courses]);
   const unreadNotifs = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
+
+  useEffect(() => {
+    if (embedded && onUpdateBadges) {
+      onUpdateBadges({
+        notifications: unreadNotifs,
+        courses: pendingCourses.length,
+      });
+    }
+  }, [embedded, onUpdateBadges, unreadNotifs, pendingCourses.length]);
 
   const uniqueInstructors = useMemo(
     () => Array.from(new Set(courses.map((c) => c.instructor))),
@@ -235,31 +261,8 @@ export default function AdminDashboard() {
     ? Math.round(courses.reduce((s, c) => s + (c.completionRate || 0), 0) / courses.length)
     : 0;
 
-  return (
-    <div className={`sn-dash-shell sn-admin-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
-      <AdminSidebar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((c) => !c)}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-        unreadNotifications={unreadNotifs}
-        pendingApprovals={pendingCourses.length}
-        onLogout={handleLogout}
-      />
-
-      <div className="sn-dash-main">
-        <AdminNavbar
-          user={{ fullName: settings.adminName }}
-          searchQuery={globalSearch}
-          onSearchChange={setGlobalSearch}
-          unreadCount={unreadNotifs}
-          onOpenMobile={() => setMobileOpen(true)}
-          onOpenNotifications={() => setActiveTab('notifications')}
-        />
-
-        <main className="sn-dash-content">
+  const mainContent = (
+    <main className={embedded ? '' : 'sn-dash-content'} style={embedded ? { display: 'flex', flexDirection: 'column', gap: 24 } : undefined}>
           {/* OVERVIEW */}
           {activeTab === 'overview' && (
             <>
@@ -1005,8 +1008,6 @@ export default function AdminDashboard() {
               </form>
             </>
           )}
-        </main>
-      </div>
 
       {/* VIEW USER MODAL */}
       {viewingUser && (
@@ -1114,6 +1115,37 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+    </main>
+  );
+
+  if (embedded) {
+    return mainContent;
+  }
+
+  return (
+    <div className={`sn-dash-shell sn-admin-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
+      <AdminSidebar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed((c) => !c)}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+        unreadNotifications={unreadNotifs}
+        pendingApprovals={pendingCourses.length}
+        onLogout={handleLogout}
+      />
+      <div className="sn-dash-main">
+        <AdminNavbar
+          user={{ fullName: settings.adminName }}
+          searchQuery={globalSearch}
+          onSearchChange={setGlobalSearch}
+          unreadCount={unreadNotifs}
+          onOpenMobile={() => setMobileOpen(true)}
+          onOpenNotifications={() => setActiveTab('notifications')}
+        />
+        {mainContent}
+      </div>
     </div>
   );
 }
