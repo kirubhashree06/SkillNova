@@ -546,6 +546,49 @@
   text-transform: uppercase;
 }
 
+/* ---------- Role Switcher in Shared Navbar ---------- */
+.lms-role-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(17, 24, 39, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lms-role-switch-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.lms-role-switch-btn:hover {
+  color: #FFFFFF;
+}
+
+.lms-role-switch-btn.active.student {
+  background: rgba(163, 230, 53, 0.2);
+  color: #D9F99D;
+  box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.4) inset;
+}
+
+.lms-role-switch-btn.active.instructor {
+  background: rgba(139, 92, 246, 0.26);
+  color: #EDE9FE;
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.48) inset;
+}
+
+.lms-role-switch-btn.active.admin {
+  background: rgba(6, 182, 212, 0.22);
+  color: #CFFAFE;
+  box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.45) inset;
+}
+
 /* Role pill helper */
 .lms-role-chip {
   display: inline-flex;
@@ -611,8 +654,27 @@
 
 @media (max-width: 640px) {
   .lms-header {
-    padding: 0 14px;
-    height: 64px;
+    padding: 0 12px;
+    height: auto;
+    min-height: 62px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+  .lms-header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lms-role-switcher {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .lms-role-switch-btn {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    text-align: center;
   }
   .lms-content {
     padding: 18px 14px 44px;

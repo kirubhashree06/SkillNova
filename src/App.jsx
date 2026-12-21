@@ -10,8 +10,6 @@ import { AuthProvider, useAuth, getDashboardRoute } from './context/AuthContext'
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
 import StudentDashboard from './pages/dashboard/StudentDashboard';
 import InstructorDashboard from './pages/dashboard/InstructorDashboard';
 import AdminDashboard from './pages/dashboard/AdminDashboard';
@@ -159,40 +157,16 @@ function ScrollEffects() {
   return null;
 }
 
-function RequireAuth({ children }) {
-  const { isAuthenticated } = useAuth();
-  const location = useLocation();
-  if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
-  }
-  return children;
-}
-
-function DashboardRedirect() {
-  const { isAuthenticated, userRole } = useAuth();
-  const location = useLocation();
-  if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
-  }
-  return <Navigate to={getDashboardRoute(userRole)} replace />;
-}
-
-function RequireRole({ allowedRoles, children }) {
-  const { isAuthenticated, userRole } = useAuth();
-  const location = useLocation();
-  if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
-  }
-  if (!allowedRoles.includes(userRole)) {
-    return <Navigate to={getDashboardRoute(userRole)} replace />;
-  }
-  return children;
+function HomeDashboardEntry() {
+  const { userRole } = useAuth();
+  return <Navigate to={getDashboardRoute(userRole || 'student')} replace />;
 }
 
 function AppLayout() {
   const { pathname } = useLocation();
   const isLearningRoute = pathname.startsWith('/learning/');
   const isRoleDashboard =
+    pathname === '/' ||
     pathname === '/dashboard' ||
     pathname.startsWith('/student/') ||
     pathname.startsWith('/instructor/') ||
@@ -209,54 +183,20 @@ function AppLayout() {
       {!isRoleDashboard && <Navbar />}
       <div id="main-content" tabIndex={-1} className="app-main-region">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
+          <Route path="/" element={<HomeDashboardEntry />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/dashboard" element={<StudentDashboard />} />
+          <Route path="/student/dashboard" element={<StudentDashboard />} />
+          <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:courseId" element={<CourseDetails />} />
           <Route path="/explore" element={<Explore />} />
-          <Route path="/dashboard" element={<DashboardRedirect />} />
-          <Route
-            path="/student/dashboard"
-            element={
-              <RequireRole allowedRoles={['student']}>
-                <StudentDashboard />
-              </RequireRole>
-            }
-          />
-          <Route
-            path="/instructor/dashboard"
-            element={
-              <RequireRole allowedRoles={['instructor']}>
-                <InstructorDashboard />
-              </RequireRole>
-            }
-          />
-          <Route
-            path="/admin/dashboard"
-            element={
-              <RequireRole allowedRoles={['admin']}>
-                <AdminDashboard />
-              </RequireRole>
-            }
-          />
-          <Route
-            path="/learning/:courseId"
-            element={
-              <RequireAuth>
-                <Learning />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="/profile"
-            element={
-              <RequireAuth>
-                <Profile />
-              </RequireAuth>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/learning/:courseId" element={<Learning />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </div>
       {!isLearningRoute && !isRoleDashboard && <Footer />}

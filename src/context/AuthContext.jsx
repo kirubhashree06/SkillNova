@@ -13,7 +13,10 @@ const STORAGE_KEYS = {
   USERS: 'skillnova_users_v1',
   SESSION: 'skillnova_session_v1',
   DATA: 'skillnova_user_data_v1',
+  ACTIVE_ROLE: 'skillnova_active_role_v1',
 };
+
+const VALID_ROLES = ['student', 'instructor', 'admin'];
 
 const AVATAR_GRADIENTS = [
   'linear-gradient(135deg, #8B5CF6, #06B6D4)',
@@ -167,6 +170,11 @@ export function AuthProvider({ children }) {
     return SEEDED_DEMO_ACCOUNTS;
   });
 
+  const [activeRole, setActiveRole] = useState(() => {
+    const stored = readStorage(STORAGE_KEYS.ACTIVE_ROLE, 'student');
+    return VALID_ROLES.includes(stored) ? stored : 'student';
+  });
+
   const [session, setSession] = useState(() => readStorage(STORAGE_KEYS.SESSION, null));
 
   const [allUserData, setAllUserData] = useState(() => {
@@ -196,6 +204,10 @@ export function AuthProvider({ children }) {
   }, [session]);
 
   useEffect(() => {
+    writeStorage(STORAGE_KEYS.ACTIVE_ROLE, activeRole);
+  }, [activeRole]);
+
+  useEffect(() => {
     writeStorage(STORAGE_KEYS.DATA, allUserData);
   }, [allUserData]);
 
@@ -208,15 +220,15 @@ export function AuthProvider({ children }) {
   }, []);
 
   const currentUser = useMemo(() => {
-    if (!session?.userId) return null;
-    const found = users.find((u) => u.id === session.userId);
-    if (!found) return null;
-    const { passwordHash: _removed, ...safeUser } = found;
+    const roleMatch = users.find((u) => (u.role || 'student') === activeRole);
+    const fallback = roleMatch || users.find((u) => u.id === DEMO_USER_ID) || users[0];
+    if (!fallback) return null;
+    const { passwordHash: _removed, ...safeUser } = fallback;
     return {
       ...safeUser,
-      role: safeUser.role || 'student',
+      role: activeRole,
     };
-  }, [session, users]);
+  }, [activeRole, users]);
 
   const userData = useMemo(() => {
     if (!currentUser) return createEmptyUserData();
@@ -541,20 +553,23 @@ export function AuthProvider({ children }) {
   }, [learningStats, userData.notes]);
 
   const switchDemoRole = useCallback(
-    (nextRole) => {
-      if (!currentUser) return;
-      setSession((prev) =>
-        prev ? { ...prev, role: nextRole } : prev
-      );
-      addToast(`Switched demo view to ${nextRole}.`, 'info');
+    (nextRole, { silent = false } = {}) => {
+      if (!VALID_ROLES.includes(nextRole)) return;
+      setActiveRole((prev) => {
+        if (prev !== nextRole && !silent) {
+          const label = nextRole.charAt(0).toUpperCase() + nextRole.slice(1);
+          addToast(`Switched to ${label} Dashboard.`, 'success');
+        }
+        return nextRole;
+      });
     },
-    [currentUser, addToast]
+    [addToast]
   );
 
   const value = {
     currentUser,
-    isAuthenticated: Boolean(currentUser),
-    userRole: currentUser?.role || 'student',
+    isAuthenticated: true,
+    userRole: activeRole,
     enrolledCourses: userData.enrolledCourses,
     activities: userData.activities,
     notes: userData.notes,

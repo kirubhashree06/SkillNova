@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../../context/AuthContext';
 import DashboardSidebar, { ROLE_MENUS } from './DashboardSidebar';
 import DashboardNavbar from './DashboardNavbar';
 import '../../styles/instructor.css';
@@ -17,10 +17,15 @@ export default function DashboardLayout({
   onNotificationClick,
   children,
 }) {
-  const { currentUser, logout } = useAuth();
+  const { currentUser, switchDemoRole } = useAuth();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Sync activeRole to localStorage when visiting a role-specific URL directly
+  useEffect(() => {
+    switchDemoRole(role, { silent: true });
+  }, [role, switchDemoRole]);
 
   useEffect(() => {
     if (!mobileOpen) return undefined;
@@ -36,9 +41,9 @@ export default function DashboardLayout({
     };
   }, [mobileOpen]);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
+  const handleSwitchRole = (nextRole) => {
+    switchDemoRole(nextRole);
+    navigate(getDashboardRoute(nextRole));
   };
 
   const menu = ROLE_MENUS[role] || ROLE_MENUS.student;
@@ -55,13 +60,13 @@ export default function DashboardLayout({
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         badges={badges}
-        onLogout={handleLogout}
       />
 
       <div className="lms-main">
         <DashboardNavbar
           user={currentUser}
           role={role}
+          onSwitchRole={handleSwitchRole}
           pageTitle={activeItem?.label || 'Overview'}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
@@ -74,7 +79,6 @@ export default function DashboardLayout({
           }
           onSelectSettings={() => onSelectTab('settings')}
           onOpenMobile={() => setMobileOpen(true)}
-          onLogout={handleLogout}
         />
 
         <main className="lms-content">{children}</main>

@@ -89,14 +89,14 @@ export default function Navbar() {
   const handleAboutClick = (e) => {
     e.preventDefault();
     setMobileOpen(false);
-    if (location.pathname === '/') {
+    if (location.pathname === '/home') {
       const target = document.getElementById('about');
       if (target) {
         target.scrollIntoView({ behavior: 'smooth' });
         return;
       }
     }
-    navigate('/#about');
+    navigate('/home#about');
   };
 
   const handleLogout = () => {
@@ -117,7 +117,7 @@ export default function Navbar() {
         />
 
         <div className="container navbar-inner">
-          <Link to="/" className="brand-logo" aria-label="SkillNova Home">
+          <Link to="/home" className="brand-logo" aria-label="SkillNova Home">
             <span className="brand-mark">
               <FiPlay style={{ marginLeft: 2, fontSize: '1.05rem' }} />
             </span>
@@ -128,9 +128,8 @@ export default function Navbar() {
 
           <nav className="nav-links" aria-label="Primary Navigation">
             <NavLink
-              to="/"
-              end
-              className={() => `nav-link ${isHomeActive ? 'active' : ''}`}
+              to="/home"
+              className={({ isActive }) => `nav-link ${isActive && !aboutActive ? 'active' : ''}`}
             >
               Home
             </NavLink>
@@ -141,56 +140,24 @@ export default function Navbar() {
               Explore
             </NavLink>
             <a
-              href="/#about"
+              href="/home#about"
               className={`nav-link ${aboutActive ? 'active' : ''}`}
               onClick={handleAboutClick}
             >
               About
             </a>
-            {isAuthenticated && (
-              <NavLink
-                to={getDashboardRoute(currentUser?.role)}
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              >
-                Dashboard
-              </NavLink>
-            )}
+            <NavLink
+              to={getDashboardRoute(currentUser?.role)}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              Dashboard
+            </NavLink>
           </nav>
 
           <div className="nav-actions">
-            {isAuthenticated && currentUser ? (
-              <>
-                <Link to="/profile" className="nav-user-pill" title="View Profile">
-                  <span
-                    className="nav-avatar"
-                    style={{ background: currentUser.avatarGradient }}
-                  >
-                    {currentUser.avatarUrl ? (
-                      <img
-                        src={currentUser.avatarUrl}
-                        alt={currentUser.fullName}
-                        style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
-                      />
-                    ) : (
-                      getInitials(currentUser.fullName)
-                    )}
-                  </span>
-                  <span className="nav-user-name">{currentUser.fullName.split(' ')[0]}</span>
-                </Link>
-                <Button variant="ghost" size="sm" onClick={handleLogout} title="Sign Out" aria-label="Sign Out">
-                  <FiLogOut />
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="ghost" size="sm" to="/login">
-                  Login
-                </Button>
-                <Button variant="primary" size="sm" to="/signup">
-                  Sign Up
-                </Button>
-              </>
-            )}
+            <Button variant="primary" size="sm" to={getDashboardRoute(currentUser?.role)}>
+              Open Dashboard
+            </Button>
           </div>
 
           <button
@@ -219,7 +186,10 @@ export default function Navbar() {
         aria-hidden={!mobileOpen}
       >
         <div className="mobile-drawer-links">
-          <NavLink to="/" end className={() => `nav-link mobile-nav-item ${isHomeActive ? 'active' : ''}`}>
+          <NavLink
+            to="/home"
+            className={({ isActive }) => `nav-link mobile-nav-item ${isActive && !aboutActive ? 'active' : ''}`}
+          >
             <FiHome /> <span>Home</span>
           </NavLink>
           <NavLink to="/courses" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
@@ -229,40 +199,25 @@ export default function Navbar() {
             <FiCompass /> <span>Explore</span>
           </NavLink>
           <a
-            href="/#about"
+            href="/home#about"
             className={`nav-link mobile-nav-item ${aboutActive ? 'active' : ''}`}
             onClick={handleAboutClick}
           >
             <FiInfo /> <span>About</span>
           </a>
-          {isAuthenticated && (
-            <>
-              <NavLink to={getDashboardRoute(currentUser?.role)} className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
-                <FiGrid /> <span>Dashboard</span>
-              </NavLink>
-              <NavLink to="/profile" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
-                <FiUser /> <span>Profile ({currentUser?.fullName?.split(' ')[0]})</span>
-              </NavLink>
-            </>
-          )}
+          <NavLink to={getDashboardRoute(currentUser?.role)} className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
+            <FiGrid /> <span>Dashboard</span>
+          </NavLink>
+          <NavLink to="/profile" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
+            <FiUser /> <span>Profile ({currentUser?.fullName?.split(' ')[0]})</span>
+          </NavLink>
         </div>
 
-        {isAuthenticated ? (
-          <div className="mobile-drawer-actions">
-            <Button variant="danger" block onClick={handleLogout}>
-              <FiLogOut /> Sign Out
-            </Button>
-          </div>
-        ) : (
-          <div className="mobile-drawer-actions">
-            <Button variant="secondary" block to="/login">
-              Login
-            </Button>
-            <Button variant="primary" block to="/signup">
-              Sign Up Free
-            </Button>
-          </div>
-        )}
+        <div className="mobile-drawer-actions">
+          <Button variant="primary" block to={getDashboardRoute(currentUser?.role)}>
+            Open Dashboard
+          </Button>
+        </div>
       </nav>
     </>
   );

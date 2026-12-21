@@ -8,8 +8,13 @@ import {
   FiUser,
   FiSettings,
   FiHome,
-  FiLogOut,
 } from 'react-icons/fi';
+
+const ROLES = [
+  { id: 'student', label: 'Student' },
+  { id: 'instructor', label: 'Instructor' },
+  { id: 'admin', label: 'Admin' },
+];
 
 function getInitials(name = 'SN') {
   return name
@@ -29,6 +34,7 @@ const SEARCH_PLACEHOLDERS = {
 export default function DashboardNavbar({
   user,
   role = 'student',
+  onSwitchRole,
   pageTitle = 'Overview',
   searchQuery = '',
   onSearchChange,
@@ -37,7 +43,6 @@ export default function DashboardNavbar({
   onSelectProfile,
   onSelectSettings,
   onOpenMobile,
-  onLogout,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapRef = useRef(null);
@@ -79,7 +84,7 @@ export default function DashboardNavbar({
           <span className="lms-breadcrumb-trail">
             <span>SkillNova</span>
             <span>/</span>
-            <span style={{ textTransform: 'capitalize' }}>{roleLabel}</span>
+            <span>{roleLabel}</span>
             <span>/</span>
             <span style={{ color: 'var(--accent-cyan)' }}>{pageTitle}</span>
           </span>
@@ -101,6 +106,28 @@ export default function DashboardNavbar({
       </div>
 
       <div className="lms-header-right">
+        {/* Direct Role Switcher — Zero Login Required */}
+        <div
+          className="lms-role-switcher"
+          role="group"
+          aria-label="Switch dashboard role"
+        >
+          {ROLES.map((item) => {
+            const active = role === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`lms-role-switch-btn ${active ? 'active' : ''} ${item.id}`}
+                aria-pressed={active}
+                onClick={() => onSwitchRole?.(item.id)}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
         <button
           type="button"
           className="lms-icon-btn"
@@ -145,7 +172,7 @@ export default function DashboardNavbar({
                 <strong>{user?.fullName || 'SkillNova User'}</strong>
                 <span>{user?.email || ''}</span>
                 <span className={`lms-role-chip ${role}`} style={{ marginTop: 6, width: 'fit-content' }}>
-                  {roleLabel}
+                  {roleLabel} View
                 </span>
               </div>
 
@@ -159,7 +186,7 @@ export default function DashboardNavbar({
                     onSelectProfile();
                   }}
                 >
-                  <FiUser /> My Profile
+                  <FiUser /> Profile
                 </button>
               )}
 
@@ -178,25 +205,13 @@ export default function DashboardNavbar({
               )}
 
               <Link
-                to="/"
+                to="/home"
                 role="menuitem"
                 className="lms-dropdown-item"
                 onClick={() => setMenuOpen(false)}
               >
                 <FiHome /> Public Website
               </Link>
-
-              <button
-                type="button"
-                role="menuitem"
-                className="lms-dropdown-item danger"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onLogout();
-                }}
-              >
-                <FiLogOut /> Logout
-              </button>
             </div>
           )}
         </div>
