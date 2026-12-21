@@ -2000,6 +2000,47 @@ h6 {
   font-size: 0.78rem;
 }
 
+.auth-field-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.auth-match-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--accent-lime);
+}
+
+.password-strength-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.password-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  flex: 1;
+}
+
+.password-strength-bar {
+  height: 4px;
+  border-radius: 999px;
+  transition: background var(--transition-fast);
+}
+
+.password-strength-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  min-width: 44px;
+  text-align: right;
+}
+
 .form-alert {
   padding: 11px 14px;
   border-radius: var(--radius-sm);

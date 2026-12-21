@@ -1,8 +1,34 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FiMail, FiLock, FiEye, FiEyeOff, FiInfo, FiArrowRight, FiZap } from 'react-icons/fi';
+import {
+  FiMail,
+  FiLock,
+  FiEye,
+  FiEyeOff,
+  FiInfo,
+  FiArrowRight,
+  FiZap,
+  FiAlertCircle,
+  FiCheckCircle,
+} from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateLoginField(field, value) {
+  if (field === 'email') {
+    if (!value.trim()) return 'Email address is required.';
+    if (!EMAIL_REGEX.test(value.trim())) return 'Please enter a valid email address.';
+    return '';
+  }
+  if (field === 'password') {
+    if (!value) return 'Password is required.';
+    if (value.length < 6) return 'Password must be at least 6 characters.';
+    return '';
+  }
+  return '';
+}
 
 export default function Login() {
   const { login, addToast } = useAuth();
@@ -22,18 +48,17 @@ export default function Login() {
 
   const validate = () => {
     const next = {};
-    if (!form.email.trim()) {
-      next.email = 'Email address is required.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      next.email = 'Please enter a valid email address.';
-    }
-    if (!form.password) {
-      next.password = 'Password is required.';
-    } else if (form.password.length < 6) {
-      next.password = 'Password must be at least 6 characters.';
-    }
+    const emailErr = validateLoginField('email', form.email);
+    const passErr = validateLoginField('password', form.password);
+    if (emailErr) next.email = emailErr;
+    if (passErr) next.password = passErr;
     setErrors(next);
     return Object.keys(next).length === 0;
+  };
+
+  const handleBlur = (field) => {
+    const err = validateLoginField(field, form[field]);
+    setErrors((prev) => ({ ...prev, [field]: err }));
   };
 
   const handleSubmit = (e) => {
@@ -64,6 +89,7 @@ export default function Login() {
     });
     setErrors({});
     setAuthError('');
+    setForgotMessage('');
     addToast('Demo credentials filled! Click Login to explore.', 'info');
   };
 
@@ -96,7 +122,7 @@ export default function Login() {
           </div>
 
           <div style={{ color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-            Phase 1 Frontend · Mock authentication backed by browser localStorage
+            Phase 1 Frontend · Demo authentication stored locally (not production security)
           </div>
         </div>
 
@@ -110,15 +136,25 @@ export default function Login() {
             <div className="mock-notice">
               <FiInfo style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-cyan)' }} />
               <span>
-                <strong>Simulated Auth (Phase 1):</strong> Accounts are stored locally
-                in your browser via <code>localStorage</code>. Real JWT authentication
-                will connect in Phase 2.
+                <strong>Simulated Auth (Phase 1):</strong> Demo accounts are stored locally
+                in your browser via <code>localStorage</code> for frontend testing only, not
+                real production security.
               </span>
             </div>
 
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
-              {authError && <div className="form-alert error">{authError}</div>}
-              {forgotMessage && <div className="form-alert success">{forgotMessage}</div>}
+              {authError && (
+                <div className="form-alert error" role="alert">
+                  <FiAlertCircle style={{ flexShrink: 0 }} />
+                  <span>{authError}</span>
+                </div>
+              )}
+              {forgotMessage && (
+                <div className="form-alert success" role="status">
+                  <FiCheckCircle style={{ flexShrink: 0 }} />
+                  <span>{forgotMessage}</span>
+                </div>
+              )}
 
               <div className="form-group">
                 <label htmlFor="login-email" className="form-label">
@@ -136,10 +172,17 @@ export default function Login() {
                       setForm((prev) => ({ ...prev, email: e.target.value }));
                       if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
                     }}
+                    onBlur={() => handleBlur('email')}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'login-email-error' : undefined}
                     autoComplete="email"
                   />
                 </div>
-                {errors.email && <span className="field-error">{errors.email}</span>}
+                {errors.email && (
+                  <span id="login-email-error" className="field-error auth-field-msg" role="alert">
+                    <FiAlertCircle /> {errors.email}
+                  </span>
+                )}
               </div>
 
               <div className="form-group">
@@ -158,18 +201,26 @@ export default function Login() {
                       setForm((prev) => ({ ...prev, password: e.target.value }));
                       if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
                     }}
+                    onBlur={() => handleBlur('password')}
+                    aria-invalid={Boolean(errors.password)}
+                    aria-describedby={errors.password ? 'login-password-error' : undefined}
                     autoComplete="current-password"
                   />
                   <button
                     type="button"
                     className="input-toggle"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
                     onClick={() => setShowPassword((prev) => !prev)}
                   >
                     {showPassword ? <FiEyeOff /> : <FiEye />}
                   </button>
                 </div>
-                {errors.password && <span className="field-error">{errors.password}</span>}
+                {errors.password && (
+                  <span id="login-password-error" className="field-error auth-field-msg" role="alert">
+                    <FiAlertCircle /> {errors.password}
+                  </span>
+                )}
               </div>
 
               <div className="form-row">
