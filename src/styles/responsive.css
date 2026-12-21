@@ -18,6 +18,13 @@
 }
 
 @media (max-width: 1024px) {
+  .navbar-inner {
+    gap: 14px;
+  }
+  .nav-link {
+    padding: 7px 12px;
+    font-size: 0.86rem;
+  }
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 48px;

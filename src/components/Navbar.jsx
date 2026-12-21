@@ -1,6 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { FiMenu, FiX, FiLogOut, FiGrid, FiPlay } from 'react-icons/fi';
+import {
+  FiMenu,
+  FiX,
+  FiLogOut,
+  FiGrid,
+  FiPlay,
+  FiHome,
+  FiBookOpen,
+  FiCompass,
+  FiInfo,
+  FiUser,
+} from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import Button from './Button';
 
@@ -16,20 +27,64 @@ function getInitials(name = 'SN') {
 export default function Navbar() {
   const { currentUser, isAuthenticated, logout } = useAuth();
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [aboutActive, setAboutActive] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
+      setScrolled(scrollTop > 18);
+
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      setScrollProgress(ratio);
+
+      if (location.pathname === '/') {
+        const aboutEl = document.getElementById('about');
+        if (aboutEl) {
+          const rect = aboutEl.getBoundingClientRect();
+          setAboutActive(rect.top <= 160 && rect.bottom >= 140);
+          return;
+        }
+      }
+      setAboutActive(false);
+    };
+
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileOpen]);
 
   const handleAboutClick = (e) => {
     e.preventDefault();
@@ -50,9 +105,17 @@ export default function Navbar() {
     navigate('/');
   };
 
+  const isHomeActive = location.pathname === '/' && !aboutActive;
+
   return (
     <>
       <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+        <div
+          className="navbar-scroll-progress"
+          style={{ width: `${scrollProgress}%` }}
+          aria-hidden="true"
+        />
+
         <div className="container navbar-inner">
           <Link to="/" className="brand-logo" aria-label="SkillNova Home">
             <span className="brand-mark">
@@ -64,7 +127,11 @@ export default function Navbar() {
           </Link>
 
           <nav className="nav-links" aria-label="Primary Navigation">
-            <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <NavLink
+              to="/"
+              end
+              className={() => `nav-link ${isHomeActive ? 'active' : ''}`}
+            >
               Home
             </NavLink>
             <NavLink to="/courses" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
@@ -73,7 +140,11 @@ export default function Navbar() {
             <NavLink to="/explore" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               Explore
             </NavLink>
-            <a href="/#about" className="nav-link" onClick={handleAboutClick}>
+            <a
+              href="/#about"
+              className={`nav-link ${aboutActive ? 'active' : ''}`}
+              onClick={handleAboutClick}
+            >
               About
             </a>
             {isAuthenticated && (
@@ -106,7 +177,7 @@ export default function Navbar() {
                   </span>
                   <span className="nav-user-name">{currentUser.fullName.split(' ')[0]}</span>
                 </Link>
-                <Button variant="ghost" size="sm" onClick={handleLogout} title="Sign Out">
+                <Button variant="ghost" size="sm" onClick={handleLogout} title="Sign Out" aria-label="Sign Out">
                   <FiLogOut />
                 </Button>
               </>
@@ -124,9 +195,10 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="mobile-menu-btn"
+            className={`mobile-menu-btn ${mobileOpen ? 'is-open' : ''}`}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation-drawer"
             onClick={() => setMobileOpen((prev) => !prev)}
           >
             {mobileOpen ? <FiX /> : <FiMenu />}
@@ -134,34 +206,53 @@ export default function Navbar() {
         </div>
       </header>
 
-      <div className={`mobile-drawer ${mobileOpen ? 'open' : ''}`} aria-hidden={!mobileOpen}>
-        <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          Home
-        </NavLink>
-        <NavLink to="/courses" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          Courses
-        </NavLink>
-        <NavLink to="/explore" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          Explore
-        </NavLink>
-        <a href="/#about" className="nav-link" onClick={handleAboutClick}>
-          About
-        </a>
+      <div
+        className={`mobile-drawer-backdrop ${mobileOpen ? 'open' : ''}`}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden="true"
+      />
+
+      <nav
+        id="mobile-navigation-drawer"
+        className={`mobile-drawer ${mobileOpen ? 'open' : ''}`}
+        aria-label="Mobile Navigation"
+        aria-hidden={!mobileOpen}
+      >
+        <div className="mobile-drawer-links">
+          <NavLink to="/" end className={() => `nav-link mobile-nav-item ${isHomeActive ? 'active' : ''}`}>
+            <FiHome /> <span>Home</span>
+          </NavLink>
+          <NavLink to="/courses" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
+            <FiBookOpen /> <span>Courses</span>
+          </NavLink>
+          <NavLink to="/explore" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
+            <FiCompass /> <span>Explore</span>
+          </NavLink>
+          <a
+            href="/#about"
+            className={`nav-link mobile-nav-item ${aboutActive ? 'active' : ''}`}
+            onClick={handleAboutClick}
+          >
+            <FiInfo /> <span>About</span>
+          </a>
+          {isAuthenticated && (
+            <>
+              <NavLink to="/dashboard" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
+                <FiGrid /> <span>Dashboard</span>
+              </NavLink>
+              <NavLink to="/profile" className={({ isActive }) => `nav-link mobile-nav-item ${isActive ? 'active' : ''}`}>
+                <FiUser /> <span>Profile ({currentUser?.fullName?.split(' ')[0]})</span>
+              </NavLink>
+            </>
+          )}
+        </div>
+
         {isAuthenticated ? (
-          <>
-            <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <FiGrid style={{ display: 'inline', marginRight: 8, verticalAlign: '-2px' }} />
-              Dashboard
-            </NavLink>
-            <NavLink to="/profile" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              Profile ({currentUser?.fullName?.split(' ')[0]})
-            </NavLink>
-            <div className="mobile-drawer-actions">
-              <Button variant="danger" block onClick={handleLogout}>
-                <FiLogOut /> Sign Out
-              </Button>
-            </div>
-          </>
+          <div className="mobile-drawer-actions">
+            <Button variant="danger" block onClick={handleLogout}>
+              <FiLogOut /> Sign Out
+            </Button>
+          </div>
         ) : (
           <div className="mobile-drawer-actions">
             <Button variant="secondary" block to="/login">
@@ -172,7 +263,7 @@ export default function Navbar() {
             </Button>
           </div>
         )}
-      </div>
+      </nav>
     </>
   );
 }
