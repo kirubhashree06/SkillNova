@@ -55,9 +55,13 @@ export default function Login() {
   const { login, addToast } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from || '/dashboard';
+  const accessDenied = Boolean(location.state?.accessDenied);
+  const requiredRoles = location.state?.requiredRoles || [];
+  const currentRole = location.state?.currentRole;
 
-  const [selectedRole, setSelectedRole] = useState('student');
+  const [selectedRole, setSelectedRole] = useState(
+    requiredRoles[0] || 'student'
+  );
   const [form, setForm] = useState({
     email: '',
     password: '',
@@ -93,7 +97,6 @@ export default function Login() {
       email: form.email,
       password: form.password,
       rememberMe: form.rememberMe,
-      role: selectedRole,
     });
 
     if (!result.ok) {
@@ -102,19 +105,23 @@ export default function Login() {
     }
 
     const roleHome = getDashboardRoute(result.role);
-    const target =
-      location.state?.from && selectedRole === 'student'
-        ? location.state.from
-        : roleHome;
-    navigate(target, { replace: true });
+    const fromPath = location.state?.from;
+    const isDashboardPath =
+      fromPath?.startsWith('/student/') ||
+      fromPath?.startsWith('/instructor/') ||
+      fromPath?.startsWith('/admin/') ||
+      fromPath === '/dashboard';
+
+    navigate(fromPath && !isDashboardPath ? fromPath : roleHome, { replace: true });
   };
 
   const activeRoleMeta =
     ROLE_OPTIONS.find((item) => item.id === selectedRole) || ROLE_OPTIONS[0];
 
-  const handleFillDemo = () => {
+  const handleFillDemo = (roleObj = activeRoleMeta) => {
+    setSelectedRole(roleObj.id);
     setForm({
-      email: activeRoleMeta.email,
+      email: roleObj.email,
       password: 'SkillNova123',
       rememberMe: true,
     });
@@ -122,7 +129,7 @@ export default function Login() {
     setAuthError('');
     setForgotMessage('');
     addToast(
-      `Demo ${activeRoleMeta.label} credentials filled! Click Login to explore.`,
+      `Demo ${roleObj.label} credentials filled! Click Login to continue.`,
       'info'
     );
   };
@@ -225,6 +232,16 @@ export default function Login() {
                   {activeRoleMeta.desc}
                 </span>
               </div>
+
+              {accessDenied && !authError && (
+                <div className="form-alert error" role="alert">
+                  <FiAlertCircle style={{ flexShrink: 0 }} />
+                  <span>
+                    Access denied{currentRole ? ` for ${currentRole}` : ''}. Please sign in with an{' '}
+                    {requiredRoles.length ? requiredRoles.join(' or ') : 'authorized'} account.
+                  </span>
+                </div>
+              )}
 
               {authError && (
                 <div className="form-alert error" role="alert">
@@ -331,18 +348,58 @@ export default function Login() {
               </Button>
             </form>
 
-            <div className="demo-creds-box">
-              <div>
-                <div style={{ color: '#FFFFFF', fontWeight: 600 }}>
-                  Demo {activeRoleMeta.label} Account
-                </div>
-                <div className="mono" style={{ fontSize: '0.75rem' }}>
-                  {activeRoleMeta.email} · SkillNova123
-                </div>
+            <div
+              className="demo-creds-box"
+              style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}
+            >
+              <div style={{ color: '#FFFFFF', fontWeight: 600, fontSize: '0.84rem' }}>
+                Demo Accounts (Password: <code className="mono">SkillNova123</code>)
               </div>
-              <Button variant="outline" size="sm" onClick={handleFillDemo}>
-                <FiZap /> Fill Demo
-              </Button>
+              {ROLE_OPTIONS.map((role) => (
+                <div
+                  key={role.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    padding: '6px 8px',
+                    borderRadius: 8,
+                    background:
+                      selectedRole === role.id
+                        ? 'rgba(139, 92, 246, 0.16)'
+                        : 'rgba(8, 11, 22, 0.45)',
+                    border:
+                      selectedRole === role.id
+                        ? '1px solid rgba(6, 182, 212, 0.45)'
+                        : '1px solid rgba(255, 255, 255, 0.06)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ color: '#FFFFFF', fontWeight: 600, fontSize: '0.8rem' }}>
+                      {role.label}
+                    </div>
+                    <div
+                      className="mono"
+                      style={{
+                        fontSize: '0.73rem',
+                        color: 'var(--text-secondary)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {role.email}
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleFillDemo(role)}
+                  >
+                    <FiZap /> Fill
+                  </Button>
+                </div>
+              ))}
             </div>
 
             <p className="auth-footer-text">

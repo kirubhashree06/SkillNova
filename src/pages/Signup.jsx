@@ -115,7 +115,7 @@ export default function Signup() {
       return;
     }
 
-    navigate('/dashboard', { replace: true });
+    navigate('/student/dashboard', { replace: true });
   };
 
   return (

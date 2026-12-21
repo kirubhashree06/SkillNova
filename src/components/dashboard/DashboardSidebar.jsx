@@ -57,7 +57,7 @@ export const ROLE_MENUS = {
     { id: 'courses', label: 'Course Management', icon: FiBookOpen },
     { id: 'categories', label: 'Categories', icon: FiTag },
     { id: 'enrollments', label: 'Enrollments', icon: FiLayers },
-    { id: 'reports', label: 'Reports & Analytics', icon: FiBarChart2 },
+    { id: 'reports', label: 'Reports', icon: FiBarChart2 },
     { id: 'notifications', label: 'Notifications', icon: FiBell },
     { id: 'settings', label: 'Settings', icon: FiSettings },
   ],
@@ -95,7 +95,7 @@ export default function DashboardSidebar({
         aria-label={`${role} dashboard navigation`}
       >
         <div className="lms-sidebar-brand">
-          <Link to="/home" className="lms-brand-link" title="SkillNova Public Website">
+          <Link to="/" className="lms-brand-link" title="Back to SkillNova Home">
             <span className="lms-logo-mark">
               <FiPlay style={{ marginLeft: 2 }} />
             </span>
@@ -164,10 +164,19 @@ export default function DashboardSidebar({
         </nav>
 
         <div className="lms-sidebar-footer">
-          <Link to="/home" className="lms-nav-item" title={collapsed ? 'Public Website' : undefined}>
+          <Link to="/" className="lms-nav-item" title={collapsed ? 'Public Website' : undefined}>
             <FiHome />
             <span className="lms-hide-collapsed">Public Site</span>
           </Link>
+          <button
+            type="button"
+            className="lms-nav-item logout"
+            onClick={onLogout}
+            title={collapsed ? 'Logout' : undefined}
+          >
+            <FiLogOut />
+            <span className="lms-hide-collapsed">Logout</span>
+          </button>
         </div>
       </aside>
     </>

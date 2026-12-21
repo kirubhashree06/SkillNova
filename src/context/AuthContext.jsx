@@ -13,10 +13,7 @@ const STORAGE_KEYS = {
   USERS: 'skillnova_users_v1',
   SESSION: 'skillnova_session_v1',
   DATA: 'skillnova_user_data_v1',
-  ACTIVE_ROLE: 'skillnova_active_role_v1',
 };
-
-const VALID_ROLES = ['student', 'instructor', 'admin'];
 
 const AVATAR_GRADIENTS = [
   'linear-gradient(135deg, #8B5CF6, #06B6D4)',
@@ -170,11 +167,6 @@ export function AuthProvider({ children }) {
     return SEEDED_DEMO_ACCOUNTS;
   });
 
-  const [activeRole, setActiveRole] = useState(() => {
-    const stored = readStorage(STORAGE_KEYS.ACTIVE_ROLE, 'student');
-    return VALID_ROLES.includes(stored) ? stored : 'student';
-  });
-
   const [session, setSession] = useState(() => readStorage(STORAGE_KEYS.SESSION, null));
 
   const [allUserData, setAllUserData] = useState(() => {
@@ -204,10 +196,6 @@ export function AuthProvider({ children }) {
   }, [session]);
 
   useEffect(() => {
-    writeStorage(STORAGE_KEYS.ACTIVE_ROLE, activeRole);
-  }, [activeRole]);
-
-  useEffect(() => {
     writeStorage(STORAGE_KEYS.DATA, allUserData);
   }, [allUserData]);
 
@@ -220,15 +208,15 @@ export function AuthProvider({ children }) {
   }, []);
 
   const currentUser = useMemo(() => {
-    const roleMatch = users.find((u) => (u.role || 'student') === activeRole);
-    const fallback = roleMatch || users.find((u) => u.id === DEMO_USER_ID) || users[0];
-    if (!fallback) return null;
-    const { passwordHash: _removed, ...safeUser } = fallback;
+    if (!session?.userId) return null;
+    const found = users.find((u) => u.id === session.userId);
+    if (!found) return null;
+    const { passwordHash: _removed, ...safeUser } = found;
     return {
       ...safeUser,
-      role: activeRole,
+      role: safeUser.role || 'student',
     };
-  }, [activeRole, users]);
+  }, [session, users]);
 
   const userData = useMemo(() => {
     if (!currentUser) return createEmptyUserData();
@@ -251,7 +239,7 @@ export function AuthProvider({ children }) {
 
   // Mock Auth Actions
   const login = useCallback(
-    ({ email, password, rememberMe = false, role }) => {
+    ({ email, password, rememberMe = false }) => {
       const normalized = email.trim().toLowerCase();
       const matched = users.find((u) => u.email.toLowerCase() === normalized);
       if (!matched) {
@@ -261,20 +249,6 @@ export function AuthProvider({ children }) {
         return { ok: false, error: 'Incorrect password. Please try again.' };
       }
       const accountRole = matched.role || 'student';
-      if (role && role !== accountRole) {
-        const expectedLabel =
-          accountRole.charAt(0).toUpperCase() + accountRole.slice(1);
-        const demoHint =
-          role === 'admin'
-            ? 'admin@skillnova.io'
-            : role === 'instructor'
-            ? 'instructor@skillnova.io'
-            : 'demo@skillnova.io';
-        return {
-          ok: false,
-          error: `This account is registered as a ${expectedLabel}. Select ${expectedLabel} or sign in with ${demoHint}.`,
-        };
-      }
       setSession({
         userId: matched.id,
         role: accountRole,
@@ -553,23 +527,20 @@ export function AuthProvider({ children }) {
   }, [learningStats, userData.notes]);
 
   const switchDemoRole = useCallback(
-    (nextRole, { silent = false } = {}) => {
-      if (!VALID_ROLES.includes(nextRole)) return;
-      setActiveRole((prev) => {
-        if (prev !== nextRole && !silent) {
-          const label = nextRole.charAt(0).toUpperCase() + nextRole.slice(1);
-          addToast(`Switched to ${label} Dashboard.`, 'success');
-        }
-        return nextRole;
-      });
+    (nextRole) => {
+      if (!currentUser) return;
+      setSession((prev) =>
+        prev ? { ...prev, role: nextRole } : prev
+      );
+      addToast(`Switched demo view to ${nextRole}.`, 'info');
     },
-    [addToast]
+    [currentUser, addToast]
   );
 
   const value = {
     currentUser,
-    isAuthenticated: true,
-    userRole: activeRole,
+    isAuthenticated: Boolean(currentUser),
+    userRole: currentUser?.role || 'student',
     enrolledCourses: userData.enrolledCourses,
     activities: userData.activities,
     notes: userData.notes,
