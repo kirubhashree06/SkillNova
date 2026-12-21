@@ -1,6 +1,14 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiClock, FiBookOpen, FiStar, FiArrowRight, FiCheckCircle } from 'react-icons/fi';
+import {
+  FiClock,
+  FiBookOpen,
+  FiStar,
+  FiArrowRight,
+  FiCheckCircle,
+  FiUsers,
+  FiPlay,
+} from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import ProgressBar from './ProgressBar';
 import Button from './Button';
@@ -35,7 +43,10 @@ export default function CourseCard({ course }) {
   };
 
   return (
-    <article className="course-card">
+    <article
+      className="course-card"
+      style={{ '--card-accent': course.accent || 'var(--accent-purple)' }}
+    >
       <Link to={`/courses/${course.id}`} className="course-thumb-wrap" aria-label={course.title}>
         <img
           src={course.thumbnail}
@@ -48,23 +59,39 @@ export default function CourseCard({ course }) {
             <span className={`badge ${LEVEL_BADGE_MAP[course.level] || 'badge-dark'}`}>
               {course.level}
             </span>
-            <span className="course-rating-pill">
+            <span className="course-rating-pill" aria-label={`Rated ${course.rating.toFixed(1)} out of 5`}>
               <FiStar style={{ fill: '#FDE047' }} /> {course.rating.toFixed(1)}
             </span>
           </div>
-          {enrolled && (
-            <span className="badge badge-lime" style={{ width: 'fit-content' }}>
-              <FiCheckCircle /> Enrolled
-            </span>
-          )}
+          <div className="course-thumb-bottom">
+            {enrolled ? (
+              <span className="badge badge-lime" style={{ width: 'fit-content' }}>
+                <FiCheckCircle /> Enrolled
+              </span>
+            ) : (
+              <span className="course-preview-pill">
+                <FiPlay /> View Syllabus
+              </span>
+            )}
+          </div>
         </div>
       </Link>
 
       <div className="course-body">
-        <span className="course-category-label">{course.category}</span>
+        <div className="course-label-row">
+          <span className="course-category-label">{course.category}</span>
+          <span className="course-students-mini">
+            <FiUsers /> {course.students.toLocaleString()}
+          </span>
+        </div>
+
         <Link to={`/courses/${course.id}`}>
           <h3 className="course-title">{course.title}</h3>
         </Link>
+
+        {course.shortDesc && (
+          <p className="course-short-desc">{course.shortDesc}</p>
+        )}
 
         <div className="course-instructor">
           <span className="instructor-dot">{course.instructorInitials}</span>
@@ -93,9 +120,11 @@ export default function CourseCard({ course }) {
             variant={enrolled ? 'lime' : 'primary'}
             size="sm"
             block
+            className="course-cta-btn"
             onClick={handleEnroll}
           >
-            {enrolled ? 'Continue' : 'Enroll Now'} <FiArrowRight />
+            {enrolled ? 'Continue' : 'Enroll Now'}{' '}
+            <FiArrowRight className="course-cta-arrow" />
           </Button>
           <Button variant="secondary" size="sm" to={`/courses/${course.id}`}>
             Details
