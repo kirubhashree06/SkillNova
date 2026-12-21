@@ -12,7 +12,9 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
-import UnifiedDashboard from './pages/UnifiedDashboard';
+import StudentDashboard from './pages/dashboard/StudentDashboard';
+import InstructorDashboard from './pages/dashboard/InstructorDashboard';
+import AdminDashboard from './pages/dashboard/AdminDashboard';
 import Courses from './pages/Courses';
 import CourseDetails from './pages/CourseDetails';
 import Learning from './pages/Learning';
@@ -166,6 +168,15 @@ function RequireAuth({ children }) {
   return children;
 }
 
+function DashboardRedirect() {
+  const { isAuthenticated, userRole } = useAuth();
+  const location = useLocation();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+  }
+  return <Navigate to={getDashboardRoute(userRole)} replace />;
+}
+
 function RequireRole({ allowedRoles, children }) {
   const { isAuthenticated, userRole } = useAuth();
   const location = useLocation();
@@ -204,19 +215,12 @@ function AppLayout() {
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:courseId" element={<CourseDetails />} />
           <Route path="/explore" element={<Explore />} />
-          <Route
-            path="/dashboard"
-            element={
-              <RequireAuth>
-                <UnifiedDashboard />
-              </RequireAuth>
-            }
-          />
+          <Route path="/dashboard" element={<DashboardRedirect />} />
           <Route
             path="/student/dashboard"
             element={
               <RequireRole allowedRoles={['student']}>
-                <UnifiedDashboard />
+                <StudentDashboard />
               </RequireRole>
             }
           />
@@ -224,7 +228,7 @@ function AppLayout() {
             path="/instructor/dashboard"
             element={
               <RequireRole allowedRoles={['instructor']}>
-                <UnifiedDashboard />
+                <InstructorDashboard />
               </RequireRole>
             }
           />
@@ -232,7 +236,7 @@ function AppLayout() {
             path="/admin/dashboard"
             element={
               <RequireRole allowedRoles={['admin']}>
-                <UnifiedDashboard />
+                <AdminDashboard />
               </RequireRole>
             }
           />

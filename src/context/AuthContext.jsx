@@ -155,8 +155,11 @@ export function AuthProvider({ children }) {
     if (stored && Array.isArray(stored) && stored.length > 0) {
       const merged = [...stored];
       SEEDED_DEMO_ACCOUNTS.forEach((seed) => {
-        if (!merged.some((u) => u.email.toLowerCase() === seed.email.toLowerCase())) {
+        const idx = merged.findIndex((u) => u.email.toLowerCase() === seed.email.toLowerCase());
+        if (idx === -1) {
           merged.push(seed);
+        } else if (!merged[idx].role) {
+          merged[idx] = { ...merged[idx], role: seed.role };
         }
       });
       return merged;
@@ -211,7 +214,7 @@ export function AuthProvider({ children }) {
     const { passwordHash: _removed, ...safeUser } = found;
     return {
       ...safeUser,
-      role: session.role || safeUser.role || 'student',
+      role: safeUser.role || 'student',
     };
   }, [session, users]);
 
@@ -245,18 +248,32 @@ export function AuthProvider({ children }) {
       if (matched.passwordHash !== btoa(password)) {
         return { ok: false, error: 'Incorrect password. Please try again.' };
       }
-      const selectedRole = role || matched.role || 'student';
+      const accountRole = matched.role || 'student';
+      if (role && role !== accountRole) {
+        const expectedLabel =
+          accountRole.charAt(0).toUpperCase() + accountRole.slice(1);
+        const demoHint =
+          role === 'admin'
+            ? 'admin@skillnova.io'
+            : role === 'instructor'
+            ? 'instructor@skillnova.io'
+            : 'demo@skillnova.io';
+        return {
+          ok: false,
+          error: `This account is registered as a ${expectedLabel}. Select ${expectedLabel} or sign in with ${demoHint}.`,
+        };
+      }
       setSession({
         userId: matched.id,
-        role: selectedRole,
+        role: accountRole,
         rememberMe,
         signedInAt: new Date().toISOString(),
       });
       addToast(`Welcome back, ${matched.fullName.split(' ')[0]}!`, 'success');
       return {
         ok: true,
-        role: selectedRole,
-        redirectTo: getDashboardRoute(selectedRole),
+        role: accountRole,
+        redirectTo: getDashboardRoute(accountRole),
       };
     },
     [users, addToast]
