@@ -2555,6 +2555,83 @@ h6 {
   flex-wrap: wrap;
 }
 
+.mobile-curriculum-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.42);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.course-complete-banner {
+  padding: 18px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(120deg, rgba(163, 230, 53, 0.16), rgba(6, 182, 212, 0.12));
+  border: 1px solid rgba(163, 230, 53, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.course-complete-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.course-complete-info strong {
+  display: block;
+  color: #ECFCCB;
+  font-size: 1rem;
+}
+
+.course-complete-info span {
+  font-size: 0.85rem;
+  color: #D1D5DB;
+}
+
+.course-complete-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(163, 230, 53, 0.22);
+  color: var(--accent-lime);
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.lesson-shortcut-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 1024px) {
+  .mobile-curriculum-toggle {
+    display: inline-flex;
+  }
+  .learning-sidebar-wrap {
+    display: none;
+  }
+  .learning-sidebar-wrap.open {
+    display: block;
+  }
+}
+
 .learning-tabs {
   display: flex;
   gap: 8px;
