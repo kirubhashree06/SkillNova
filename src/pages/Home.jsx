@@ -17,6 +17,7 @@ import {
   FiShield,
   FiVideo,
   FiCompass,
+  FiChevronDown,
 } from 'react-icons/fi';
 import { CATEGORIES, COURSES, TESTIMONIALS } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
@@ -90,10 +91,23 @@ const PROCESS_STEPS = [
   },
 ];
 
+const STUDIO_HIGHLIGHTS = [
+  { value: '100%', label: 'Project-First Learning' },
+  { value: '8 Tracks', label: '2D, 3D, Motion & VFX' },
+  { value: 'Self-Paced', label: 'Studio Dark Workspace' },
+];
+
 export default function Home() {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const featuredCourses = COURSES.filter((c) => c.featured);
+
+  const scrollToSection = (sectionId) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   useEffect(() => {
     if (location.hash === '#about') {
@@ -107,61 +121,73 @@ export default function Home() {
   return (
     <div className="page-shell">
       {/* HERO SECTION */}
-      <section className="hero">
+      <section className="hero" id="top">
         <div className="hero-orb hero-orb-1" />
         <div className="hero-orb hero-orb-2" />
         <div className="hero-orb hero-orb-3" />
 
         <div className="container hero-grid">
           <div className="hero-content">
-            <span className="eyebrow">
+            <span className="eyebrow hero-enter hero-enter-1">
               <span className="dot" /> SkillNova · Learn. Create. Animate.
             </span>
-            <h1 className="hero-title">
+            <h1 className="hero-title hero-enter hero-enter-2">
               Turn Your Imagination <br />
               <span className="text-gradient">Into Animation.</span>
             </h1>
-            <p className="hero-subtitle">
+            <p className="hero-subtitle hero-enter hero-enter-3">
               Master 2D frame-by-frame craft, futuristic 3D scenes, kinetic motion
               graphics, character rigging, UI animation, and Hollywood-style VFX
               inside one immersive creative learning platform.
             </p>
-            <div className="hero-cta">
+            <div className="hero-cta hero-enter hero-enter-4">
               <Button
                 variant="primary"
                 size="lg"
+                className="hero-cta-btn"
                 to={isAuthenticated ? '/dashboard' : '/signup'}
               >
-                {isAuthenticated ? 'Go to Dashboard' : 'Get Started Free'} <FiArrowRight />
+                {isAuthenticated ? 'Go to Dashboard' : 'Get Started Free'}{' '}
+                <FiArrowRight className="btn-hero-arrow" />
               </Button>
-              <Button variant="secondary" size="lg" to="/courses">
+              <Button variant="secondary" size="lg" className="hero-cta-btn" to="/courses">
                 <FiPlay /> Explore Courses
               </Button>
             </div>
 
-            <div className="hero-stats">
-              <div>
+            <div className="hero-stats hero-enter hero-enter-5">
+              <div className="hero-stat-item">
                 <div className="hero-stat-value">
                   48<span>+</span>
                 </div>
                 <div className="hero-stat-label">Studio Lessons</div>
               </div>
-              <div>
+              <div className="hero-stat-item">
                 <div className="hero-stat-value">
                   8<span>×</span>
                 </div>
                 <div className="hero-stat-label">Creative Tracks</div>
               </div>
-              <div>
+              <div className="hero-stat-item">
                 <div className="hero-stat-value">
                   4.9<span>★</span>
                 </div>
                 <div className="hero-stat-label">Student Rating</div>
               </div>
             </div>
+
+            <button
+              type="button"
+              className="hero-scroll-cue hero-enter hero-enter-5"
+              onClick={() => scrollToSection('categories')}
+              aria-label="Scroll to popular learning categories"
+            >
+              <span>Explore disciplines</span>
+              <FiChevronDown className="hero-scroll-icon" />
+            </button>
           </div>
 
-          <div className="hero-visual">
+          <div className="hero-visual hero-enter hero-enter-3">
             <div className="hero-ring hero-ring-1" />
             <div className="hero-ring hero-ring-2" />
 
@@ -208,7 +234,7 @@ export default function Home() {
       </section>
 
       {/* POPULAR CATEGORIES */}
-      <section className="section">
+      <section className="section anchored-section" id="categories">
         <div className="container">
           <div className="section-header center reveal">
             <span className="eyebrow">Creative Disciplines</span>
@@ -251,7 +277,7 @@ export default function Home() {
       </section>
 
       {/* FEATURED COURSES */}
-      <section className="section">
+      <section className="section anchored-section" id="featured">
         <div className="container">
           <div className="section-header row reveal">
             <div>
@@ -279,7 +305,7 @@ export default function Home() {
       </section>
 
       {/* WHY CHOOSE SKILLNOVA */}
-      <section className="section" id="about">
+      <section className="section anchored-section about-section" id="about">
         <div className="container">
           <div className="section-header center reveal">
             <span className="eyebrow">About SkillNova</span>
@@ -290,6 +316,15 @@ export default function Home() {
               We stripped away boring lecture walls and replaced them with an
               inspiring, structured environment engineered for visual thinkers.
             </p>
+          </div>
+
+          <div className="about-highlights reveal">
+            {STUDIO_HIGHLIGHTS.map((item) => (
+              <div key={item.label} className="about-highlight-item">
+                <span className="about-highlight-value">{item.value}</span>
+                <span className="about-highlight-label">{item.label}</span>
+              </div>
+            ))}
           </div>
 
           <div className="features-grid">
@@ -315,7 +350,7 @@ export default function Home() {
       </section>
 
       {/* LEARNING PROCESS */}
-      <section className="section">
+      <section className="section anchored-section" id="process">
         <div className="container">
           <div className="section-header center reveal">
             <span className="eyebrow">How It Works</span>
@@ -407,10 +442,16 @@ export default function Home() {
               track every completed lesson, and build momentum one keyframe at a time.
             </p>
             <div className="hero-cta" style={{ justifyContent: 'center' }}>
-              <Button variant="lime" size="lg" to={isAuthenticated ? '/courses' : '/signup'}>
-                {isAuthenticated ? 'Browse Courses' : 'Launch Free Account'} <FiArrowRight />
+              <Button
+                variant="lime"
+                size="lg"
+                className="hero-cta-btn"
+                to={isAuthenticated ? '/courses' : '/signup'}
+              >
+                {isAuthenticated ? 'Browse Courses' : 'Launch Free Account'}{' '}
+                <FiArrowRight className="btn-hero-arrow" />
               </Button>
-              <Button variant="secondary" size="lg" to="/explore">
+              <Button variant="secondary" size="lg" className="hero-cta-btn" to="/explore">
                 Explore Student Projects
               </Button>
             </div>
