@@ -3185,3 +3185,72 @@ h6 {
   font-size: 0.84rem;
   color: var(--text-muted);
 }
+
+/* ============================================================
+   ACCESSIBILITY & GLOBAL FOCUS / MOTION POLISH
+   ============================================================ */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 4000;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-lime);
+  color: #080B16;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: 14px;
+}
+
+.app-main-region {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent-lime);
+  outline-offset: 3px;
+}
+
+/* Slightly stronger readable contrast on muted helper text */
+.footer-bottom,
+.course-students-mini,
+.input-icon {
+  color: #94A3B8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
