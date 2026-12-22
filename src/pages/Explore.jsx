@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FiHeart,
   FiEye,
@@ -19,15 +19,6 @@ export default function Explore() {
   const [searchQuery, setSearchQuery] = useState('');
   const [likedIds, setLikedIds] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
-
-  useEffect(() => {
-    if (!selectedProject) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedProject(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedProject]);
 
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -82,18 +73,15 @@ export default function Explore() {
                   placeholder="Search projects, creators, or tools (Blender, Houdini, Rive)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label="Search animation projects"
                 />
               </div>
             </div>
 
-            <div className="category-pills" role="tablist" aria-label="Project categories">
+            <div className="category-pills">
               {TIERS.map((tier) => (
                 <button
                   key={tier}
                   type="button"
-                  role="tab"
-                  aria-selected={activeTier === tier}
                   className={`pill-btn ${activeTier === tier ? 'active' : ''}`}
                   onClick={() => setActiveTier(tier)}
                 >
@@ -103,25 +91,7 @@ export default function Explore() {
             </div>
           </div>
 
-          {filteredProjects.length === 0 ? (
-            <div className="glass-card empty-state">
-              <h3>No showcase projects match your search</h3>
-              <p style={{ color: 'var(--text-secondary)', maxWidth: 420 }}>
-                Try clearing your keyword or choosing another filter tier.
-              </p>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery('');
-                  setActiveTier('All');
-                }}
-              >
-                Reset Showcase Filters
-              </Button>
-            </div>
-          ) : (
-            <div className="projects-grid">
+          <div className="projects-grid">
             {filteredProjects.map((project) => {
               const isLiked = likedIds.includes(project.id);
               return (
@@ -169,7 +139,6 @@ export default function Explore() {
                             fontWeight: isLiked ? 600 : 400,
                           }}
                           aria-label={isLiked ? 'Unlike project' : 'Like project'}
-                          aria-pressed={isLiked}
                         >
                           <FiHeart style={isLiked ? { fill: '#F472B6' } : undefined} />
                           {project.likes + (isLiked ? 1 : 0)}
@@ -190,8 +159,7 @@ export default function Explore() {
                 </article>
               );
             })}
-            </div>
-          )}
+          </div>
         </div>
       </section>
 

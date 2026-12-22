@@ -12,8 +12,6 @@ import {
   FiSave,
   FiMaximize2,
   FiVolume2,
-  FiList,
-  FiAward,
 } from 'react-icons/fi';
 import { COURSES } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
@@ -302,7 +300,6 @@ export default function Learning() {
   const [activeLessonId, setActiveLessonId] = useState(initialLessonId);
   const [activeTab, setActiveTab] = useState('overview');
   const [noteDraft, setNoteDraft] = useState('');
-  const [mobileCurriculumOpen, setMobileCurriculumOpen] = useState(false);
 
   useEffect(() => {
     if (!course) return;
@@ -356,7 +353,6 @@ export default function Learning() {
   const selectLesson = (lessonId) => {
     setActiveLessonId(lessonId);
     setSearchParams({ lesson: lessonId }, { replace: true });
-    setMobileCurriculumOpen(false);
   };
 
   const handlePrev = () => {
@@ -369,22 +365,6 @@ export default function Learning() {
     }
   };
 
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      const tag = e.target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (e.altKey && e.key === 'ArrowRight' && lessonIndex < course.lessons.length - 1) {
-        e.preventDefault();
-        selectLesson(course.lessons[lessonIndex + 1].id);
-      } else if (e.altKey && e.key === 'ArrowLeft' && lessonIndex > 0) {
-        e.preventDefault();
-        selectLesson(course.lessons[lessonIndex - 1].id);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
-
   const handleToggleComplete = () => {
     toggleLessonComplete(course.id, activeLesson.id);
     addToast(
@@ -395,16 +375,6 @@ export default function Learning() {
     );
   };
 
-  const handleCompleteAndNext = () => {
-    if (!isCurrentDone) {
-      toggleLessonComplete(course.id, activeLesson.id);
-      addToast('Lesson completed! Moving to the next lesson.', 'success');
-    }
-    if (lessonIndex < course.lessons.length - 1) {
-      selectLesson(course.lessons[lessonIndex + 1].id);
-    }
-  };
-
   const handleDownloadPlaceholder = (resource) => {
     addToast(`Demo download queued: ${resource.name} (${resource.size})`, 'info');
   };
@@ -412,59 +382,22 @@ export default function Learning() {
   return (
     <div className="page-shell">
       <div className="learning-layout">
-        <div className={`learning-sidebar-wrap ${mobileCurriculumOpen ? 'open' : ''}`}>
-          <Sidebar
-            course={course}
-            activeLessonId={activeLesson.id}
-            onSelectLesson={selectLesson}
-            completedLessons={completedIds}
-            progressPercent={progress.percentage}
-          />
-        </div>
+        <Sidebar
+          course={course}
+          activeLessonId={activeLesson.id}
+          onSelectLesson={selectLesson}
+          completedLessons={completedIds}
+          progressPercent={progress.percentage}
+        />
 
         <main className="learning-main">
-          <button
-            type="button"
-            className="mobile-curriculum-toggle"
-            onClick={() => setMobileCurriculumOpen((prev) => !prev)}
-            aria-expanded={mobileCurriculumOpen}
-          >
-            <FiList />
-            <span>
-              {mobileCurriculumOpen ? 'Hide Lessons' : `Lessons (${completedIds.length}/${course.lessons.length})`}
-            </span>
-          </button>
-
-          {progress.percentage === 100 && (
-            <div className="course-complete-banner" role="status">
-              <div className="course-complete-info">
-                <div className="course-complete-icon">
-                  <FiAward />
-                </div>
-                <div>
-                  <strong>Course Completed! 100% Mastered</strong>
-                  <span>Great work finishing every lesson in {course.title}.</span>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <Button variant="lime" size="sm" to="/dashboard">
-                  View Dashboard
-                </Button>
-                <Button variant="secondary" size="sm" to="/courses">
-                  Next Course
-                </Button>
-              </div>
-            </div>
-          )}
-
           <div className="learning-topbar">
             <div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
                 <span className="badge badge-cyan">{course.category}</span>
                 <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                   Lesson {lessonIndex + 1} of {course.lessons.length}
                 </span>
-                <span className="lesson-shortcut-hint mono">Alt + ← / →</span>
               </div>
               <h1 style={{ fontSize: 'clamp(1.45rem, 2.5vw, 2rem)' }}>
                 {activeLesson.title}
@@ -503,30 +436,21 @@ export default function Learning() {
               </Button>
             </div>
 
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Button
-                variant={isCurrentDone ? 'lime' : 'outline'}
-                size="sm"
-                onClick={handleToggleComplete}
-              >
-                {isCurrentDone ? <FiCheckCircle /> : <FiCircle />}
-                {isCurrentDone ? 'Completed' : 'Mark as Completed'}
-              </Button>
-              {lessonIndex < course.lessons.length - 1 && (
-                <Button variant="primary" size="sm" onClick={handleCompleteAndNext}>
-                  {isCurrentDone ? 'Continue Next' : 'Complete & Next'} <FiChevronRight />
-                </Button>
-              )}
-            </div>
+            <Button
+              variant={isCurrentDone ? 'lime' : 'primary'}
+              size="sm"
+              onClick={handleToggleComplete}
+            >
+              {isCurrentDone ? <FiCheckCircle /> : <FiCircle />}
+              {isCurrentDone ? 'Completed' : 'Mark as Completed'}
+            </Button>
           </div>
 
           {/* TABS */}
           <div className="glass-card" style={{ padding: 26 }}>
-            <div className="learning-tabs" role="tablist" aria-label="Lesson Details">
+            <div className="learning-tabs" role="tablist">
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'overview'}
                 className={`tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
                 onClick={() => setActiveTab('overview')}
               >
@@ -534,8 +458,6 @@ export default function Learning() {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'resources'}
                 className={`tab-btn ${activeTab === 'resources' ? 'active' : ''}`}
                 onClick={() => setActiveTab('resources')}
               >
@@ -543,8 +465,6 @@ export default function Learning() {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'notes'}
                 className={`tab-btn ${activeTab === 'notes' ? 'active' : ''}`}
                 onClick={() => setActiveTab('notes')}
               >

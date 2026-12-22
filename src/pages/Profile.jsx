@@ -10,15 +10,11 @@ import {
   FiZap,
   FiMail,
   FiCalendar,
-  FiAlertCircle,
-  FiX,
 } from 'react-icons/fi';
 import { COURSES } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
 import ProgressBar from '../components/ProgressBar';
 import Button from '../components/Button';
-
-const BIO_MAX_LENGTH = 240;
 
 function getInitials(name = 'SN') {
   return name
@@ -27,16 +23,6 @@ function getInitials(name = 'SN') {
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() || '')
     .join('');
-}
-
-function isValidAvatarUrl(value) {
-  if (!value.trim()) return true;
-  try {
-    const parsed = new URL(value.trim());
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
 }
 
 export default function Profile() {
@@ -51,9 +37,6 @@ export default function Profile() {
   } = useAuth();
 
   const [editing, setEditing] = useState(false);
-  const [imgError, setImgError] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [savedMessage, setSavedMessage] = useState('');
   const [form, setForm] = useState({
     fullName: currentUser?.fullName || '',
     specialty: currentUser?.specialty || '',
@@ -71,54 +54,12 @@ export default function Profile() {
     (c) => getCourseProgress(c.id).percentage === 100
   );
 
-  const resetFormToUser = () => {
-    setForm({
-      fullName: currentUser.fullName,
-      specialty: currentUser.specialty || '',
-      bio: currentUser.bio || '',
-      avatarGradient: currentUser.avatarGradient || avatarGradients[0],
-      avatarUrl: currentUser.avatarUrl || '',
-    });
-    setErrors({});
-    setImgError(false);
-  };
-
-  const validateProfile = () => {
-    const next = {};
-    if (form.fullName.trim().length < 2) {
-      next.fullName = 'Full name must be at least 2 characters.';
-    }
-    if (form.specialty.trim().length > 80) {
-      next.specialty = 'Keep your creative focus under 80 characters.';
-    }
-    if (form.bio.length > BIO_MAX_LENGTH) {
-      next.bio = `Bio must be ${BIO_MAX_LENGTH} characters or fewer.`;
-    }
-    if (!isValidAvatarUrl(form.avatarUrl)) {
-      next.avatarUrl = 'Enter a valid http:// or https:// image URL.';
-    }
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  };
-
-  const handleFieldChange = (field, value) => {
-    setForm((p) => ({ ...p, [field]: value }));
-    if (field === 'avatarUrl') setImgError(false);
-    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
-    if (savedMessage) setSavedMessage('');
-  };
-
   const handleSave = (e) => {
     e.preventDefault();
-    if (!validateProfile()) return;
+    if (!form.fullName.trim()) return;
     updateProfile(form);
     setEditing(false);
-    setSavedMessage('Your profile changes have been saved locally.');
   };
-
-  const activeAvatarUrl = editing ? form.avatarUrl : currentUser.avatarUrl;
-  const activeGradient = editing ? form.avatarGradient : currentUser.avatarGradient;
-  const activeName = editing ? form.fullName : currentUser.fullName;
 
   return (
     <div className="page-shell">
@@ -128,16 +69,15 @@ export default function Profile() {
           <div className="profile-avatar-lg">
             <div
               className="profile-avatar-inner"
-              style={{ background: activeGradient }}
+              style={{ background: editing ? form.avatarGradient : currentUser.avatarGradient }}
             >
-              {activeAvatarUrl && !imgError ? (
+              {(editing ? form.avatarUrl : currentUser.avatarUrl) ? (
                 <img
-                  src={activeAvatarUrl}
-                  alt={activeName}
-                  onError={() => setImgError(true)}
+                  src={editing ? form.avatarUrl : currentUser.avatarUrl}
+                  alt={currentUser.fullName}
                 />
               ) : (
-                getInitials(activeName)
+                getInitials(editing ? form.fullName : currentUser.fullName)
               )}
             </div>
           </div>
@@ -145,7 +85,7 @@ export default function Profile() {
           <div>
             <h1 style={{ fontSize: '1.55rem' }}>{currentUser.fullName}</h1>
             <p style={{ color: 'var(--accent-cyan)', fontSize: '0.88rem', fontWeight: 600, marginTop: 4 }}>
-              {currentUser.specialty || 'Animation Explorer'}
+              {currentUser.specialty}
             </p>
           </div>
 
@@ -153,12 +93,12 @@ export default function Profile() {
             {currentUser.bio}
           </p>
 
-          <div className="profile-contact-meta">
-            <div className="profile-contact-row">
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'left', fontSize: '0.84rem', color: 'var(--text-secondary)', paddingTop: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <FiMail style={{ color: 'var(--accent-purple)' }} />
               <span>{currentUser.email}</span>
             </div>
-            <div className="profile-contact-row">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <FiCalendar style={{ color: 'var(--accent-cyan)' }} />
               <span>Joined {currentUser.joinedAt}</span>
             </div>
@@ -189,8 +129,13 @@ export default function Profile() {
             variant={editing ? 'secondary' : 'primary'}
             block
             onClick={() => {
-              resetFormToUser();
-              setSavedMessage('');
+              setForm({
+                fullName: currentUser.fullName,
+                specialty: currentUser.specialty || '',
+                bio: currentUser.bio || '',
+                avatarGradient: currentUser.avatarGradient || avatarGradients[0],
+                avatarUrl: currentUser.avatarUrl || '',
+              });
               setEditing((prev) => !prev);
             }}
           >
@@ -200,27 +145,9 @@ export default function Profile() {
 
         {/* RIGHT CONTENT */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {savedMessage && !editing && (
-            <div className="form-alert success profile-saved-banner" role="status">
-              <FiCheckCircle style={{ flexShrink: 0 }} />
-              <span style={{ flex: 1 }}>{savedMessage}</span>
-              <button
-                type="button"
-                aria-label="Dismiss message"
-                onClick={() => setSavedMessage('')}
-                style={{ color: 'inherit', display: 'grid', placeItems: 'center' }}
-              >
-                <FiX />
-              </button>
-            </div>
-          )}
-
           {editing && (
-            <form className="glass-card dash-panel form-stack" onSubmit={handleSave} noValidate>
-              <div className="dash-panel-header" style={{ marginBottom: 4 }}>
-                <h2 style={{ fontSize: '1.3rem' }}>Edit Profile Information</h2>
-                <span className="badge badge-cyan">LocalStorage Sync</span>
-              </div>
+            <form className="glass-card dash-panel form-stack" onSubmit={handleSave}>
+              <h2 style={{ fontSize: '1.3rem' }}>Edit Profile Information</h2>
 
               <div className="form-group">
                 <label className="form-label" htmlFor="prof-name">
@@ -228,17 +155,11 @@ export default function Profile() {
                 </label>
                 <input
                   id="prof-name"
-                  className={`form-input ${errors.fullName ? 'error' : ''}`}
+                  className="form-input"
                   value={form.fullName}
-                  onChange={(e) => handleFieldChange('fullName', e.target.value)}
-                  aria-invalid={Boolean(errors.fullName)}
+                  onChange={(e) => setForm((p) => ({ ...p, fullName: e.target.value }))}
                   required
                 />
-                {errors.fullName && (
-                  <span className="field-error profile-error-inline">
-                    <FiAlertCircle /> {errors.fullName}
-                  </span>
-                )}
               </div>
 
               <div className="form-group">
@@ -247,108 +168,61 @@ export default function Profile() {
                 </label>
                 <input
                   id="prof-specialty"
-                  className={`form-input ${errors.specialty ? 'error' : ''}`}
+                  className="form-input"
                   placeholder="e.g., 3D Lighting Artist & Motion Designer"
                   value={form.specialty}
-                  onChange={(e) => handleFieldChange('specialty', e.target.value)}
-                  aria-invalid={Boolean(errors.specialty)}
+                  onChange={(e) => setForm((p) => ({ ...p, specialty: e.target.value }))}
                 />
-                {errors.specialty && (
-                  <span className="field-error profile-error-inline">
-                    <FiAlertCircle /> {errors.specialty}
-                  </span>
-                )}
               </div>
 
               <div className="form-group">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <label className="form-label" htmlFor="prof-bio">
-                    Bio
-                  </label>
-                  <span className="mono profile-char-count">
-                    {form.bio.length}/{BIO_MAX_LENGTH}
-                  </span>
-                </div>
+                <label className="form-label" htmlFor="prof-bio">
+                  Bio
+                </label>
                 <textarea
                   id="prof-bio"
-                  className={`notes-textarea ${errors.bio ? 'error' : ''}`}
+                  className="notes-textarea"
                   style={{ minHeight: 96 }}
-                  maxLength={BIO_MAX_LENGTH + 20}
                   value={form.bio}
-                  onChange={(e) => handleFieldChange('bio', e.target.value)}
-                  aria-invalid={Boolean(errors.bio)}
+                  onChange={(e) => setForm((p) => ({ ...p, bio: e.target.value }))}
                 />
-                {errors.bio && (
-                  <span className="field-error profile-error-inline">
-                    <FiAlertCircle /> {errors.bio}
-                  </span>
-                )}
               </div>
 
               <div className="form-group">
                 <label className="form-label" htmlFor="prof-avatar">
                   Profile Photo URL (optional)
                 </label>
-                <div className="profile-url-row">
-                  <input
-                    id="prof-avatar"
-                    type="url"
-                    className={`form-input ${errors.avatarUrl ? 'error' : ''}`}
-                    placeholder="https://example.com/avatar.jpg"
-                    value={form.avatarUrl}
-                    onChange={(e) => handleFieldChange('avatarUrl', e.target.value)}
-                    aria-invalid={Boolean(errors.avatarUrl)}
-                  />
-                  {form.avatarUrl && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleFieldChange('avatarUrl', '')}
-                    >
-                      Clear
-                    </Button>
-                  )}
-                </div>
-                {errors.avatarUrl && (
-                  <span className="field-error profile-error-inline">
-                    <FiAlertCircle /> {errors.avatarUrl}
-                  </span>
-                )}
-                {imgError && form.avatarUrl && !errors.avatarUrl && (
-                  <span className="field-error profile-error-inline">
-                    <FiAlertCircle /> Could not load preview image; showing initials fallback.
-                  </span>
-                )}
+                <input
+                  id="prof-avatar"
+                  type="url"
+                  className="form-input"
+                  placeholder="https://example.com/avatar.jpg"
+                  value={form.avatarUrl}
+                  onChange={(e) => setForm((p) => ({ ...p, avatarUrl: e.target.value }))}
+                />
               </div>
 
               <div className="form-group">
                 <span className="form-label">Avatar Gradient Theme</span>
                 <div className="avatar-picker">
-                  {avatarGradients.map((grad, idx) => (
+                  {avatarGradients.map((grad) => (
                     <button
                       key={grad}
                       type="button"
                       className={`avatar-swatch ${form.avatarGradient === grad ? 'selected' : ''}`}
                       style={{ background: grad }}
-                      onClick={() => handleFieldChange('avatarGradient', grad)}
-                      aria-label={`Choose avatar gradient theme ${idx + 1}`}
-                      aria-pressed={form.avatarGradient === grad}
+                      onClick={() => setForm((p) => ({ ...p, avatarGradient: grad }))}
+                      aria-label="Choose avatar gradient"
                     />
                   ))}
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 10 }}>
                 <Button type="submit" variant="lime">
                   <FiSave /> Save Changes
                 </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    resetFormToUser();
-                    setEditing(false);
-                  }}
-                >
+                <Button variant="secondary" onClick={() => setEditing(false)}>
                   Cancel
                 </Button>
               </div>

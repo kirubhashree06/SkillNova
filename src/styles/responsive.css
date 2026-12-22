@@ -1,19 +1,6 @@
 /* ============================================================
-   SkillNova – Responsive Breakpoints (1440px -> 360px)
+   SkillNova – Responsive Breakpoints
    ============================================================ */
-
-html,
-body,
-#root {
-  max-width: 100%;
-  overflow-x: clip;
-}
-
-@media (min-width: 1440px) {
-  .container {
-    max-width: 1320px;
-  }
-}
 
 @media (max-width: 1180px) {
   .courses-grid {
@@ -31,13 +18,6 @@ body,
 }
 
 @media (max-width: 1024px) {
-  .navbar-inner {
-    gap: 14px;
-  }
-  .nav-link {
-    padding: 7px 12px;
-    font-size: 0.86rem;
-  }
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 48px;
@@ -125,47 +105,6 @@ body,
   }
 }
 
-@media (max-width: 768px) {
-  .section-header.row {
-    align-items: flex-start;
-  }
-  .dashboard-welcome {
-    padding: 28px 24px;
-    gap: 20px;
-  }
-  .search-controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .search-box {
-    min-width: 0;
-    width: 100%;
-  }
-  .filter-select {
-    width: 100%;
-  }
-  .learning-tabs {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
-  }
-  .learning-tabs::-webkit-scrollbar {
-    display: none;
-  }
-  .tab-btn {
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .curriculum-item {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .curriculum-item > :last-child {
-    width: 100%;
-    justify-content: space-between;
-  }
-}
-
 @media (max-width: 600px) {
   :root {
     --nav-height: 68px;
@@ -174,56 +113,22 @@ body,
     padding: 0 16px;
   }
   .section {
-    padding: 56px 0;
+    padding: 60px 0;
   }
   .hero {
-    padding: 36px 0 56px;
-    min-height: auto;
-  }
-  .hero-title {
-    font-size: clamp(2.05rem, 8.8vw, 2.7rem);
-  }
-  .hero-subtitle {
-    font-size: 0.98rem;
+    padding: 36px 0 60px;
   }
   .hero-float-card {
     display: none;
   }
   .hero-visual {
-    min-height: 280px;
+    min-height: 300px;
   }
   .hero-stats {
     gap: 12px;
-    width: 100%;
-  }
-  .hero-cta {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .hero-cta .btn {
-    width: 100%;
-    min-height: 46px;
-  }
-  .hero-scroll-cue {
-    margin: 2px auto 0;
-  }
-  .about-highlights {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 18px 16px;
   }
   .hero-stat-value {
     font-size: 1.3rem;
-  }
-  .page-hero {
-    padding: 38px 0 24px;
-  }
-  .page-hero h1 {
-    font-size: clamp(1.85rem, 7.5vw, 2.4rem);
-  }
-  .section-title {
-    font-size: clamp(1.65rem, 6.8vw, 2.1rem);
   }
   .courses-grid,
   .courses-grid.three-col,
@@ -238,117 +143,24 @@ body,
     grid-template-columns: 1fr;
   }
   .course-banner-overlay {
-    padding: 24px 18px;
-    gap: 24px;
-  }
-  .details-section-card,
-  .dash-panel,
-  .profile-card {
-    padding: 22px 18px;
-  }
-  .resource-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .resource-card .btn {
-    width: 100%;
-  }
-  .lesson-nav-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .lesson-nav-bar .btn {
-    width: 100%;
-    min-height: 44px;
+    padding: 28px 20px;
   }
   .auth-card {
-    padding: 26px 18px;
+    padding: 28px 20px;
   }
   .auth-form-panel {
-    padding: 24px 14px 48px;
-  }
-  .demo-creds-box {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .demo-creds-box .btn {
-    width: 100%;
+    padding: 28px 16px;
   }
   .cta-banner {
-    padding: 40px 20px;
+    padding: 44px 22px;
   }
   .dashboard-welcome {
-    padding: 22px 18px;
-  }
-  .modal-backdrop {
-    padding: 12px;
-  }
-  .modal-dialog {
-    max-height: 92vh;
-    border-radius: var(--radius-lg);
-  }
-  .toast-container {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-  }
-  .toast {
-    width: 100%;
-  }
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    padding: 24px 20px;
   }
   .cursor-glow {
     display: none;
   }
-  .player-controls {
-    padding: 12px 12px 10px;
-  }
   .player-buttons-row {
     flex-wrap: wrap;
-    gap: 8px;
-  }
-  .form-input {
-    min-height: 44px;
-  }
-}
-
-@media (max-width: 390px) {
-  .container {
-    padding: 0 12px;
-  }
-  .brand-logo {
-    font-size: 1.18rem;
-    gap: 8px;
-  }
-  .brand-mark {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-  }
-  .course-body {
-    padding: 16px;
-  }
-  .course-card-footer {
-    flex-direction: column;
-  }
-  .course-card-footer .btn {
-    width: 100%;
-  }
-  .enrolled-row {
-    grid-template-columns: 1fr;
-  }
-  .enrolled-row img {
-    width: 100%;
-    max-height: 150px;
-  }
-  .hero-ring-1,
-  .hero-ring-2 {
-    display: none;
-  }
-  .profile-mini-stats {
-    gap: 6px;
   }
 }

@@ -24,20 +24,11 @@ const AVATAR_GRADIENTS = [
 ];
 
 const DEMO_USER_ID = 'demo-student-01';
-const DEMO_INSTRUCTOR_ID = 'demo-instructor-01';
-const DEMO_ADMIN_ID = 'demo-admin-01';
-
-export function getDashboardRoute(role = 'student') {
-  if (role === 'instructor') return '/instructor/dashboard';
-  if (role === 'admin') return '/admin/dashboard';
-  return '/student/dashboard';
-}
 
 const DEFAULT_DEMO_USER = {
   id: DEMO_USER_ID,
-  fullName: 'Kumar P',
+  fullName: 'Aria Vance',
   email: 'demo@skillnova.io',
-  role: 'student',
   passwordHash: btoa('SkillNova123'), // Demo-only obfuscation; never use in production
   specialty: '3D & Motion Graphics Artist',
   bio: 'Passionate about stylized sci-fi lighting, kinetic typography, and fluid character arcs.',
@@ -45,38 +36,6 @@ const DEFAULT_DEMO_USER = {
   avatarUrl: '',
   joinedAt: '2026-09-14',
 };
-
-const DEFAULT_INSTRUCTOR_USER = {
-  id: DEMO_INSTRUCTOR_ID,
-  fullName: 'Kaviyapriya S',
-  email: 'instructor@skillnova.io',
-  role: 'instructor',
-  passwordHash: btoa('SkillNova123'),
-  specialty: 'Lead 2D & Motion Director',
-  bio: 'Teaching expressive frame-by-frame animation, timing charts, and studio motion craft.',
-  avatarGradient: AVATAR_GRADIENTS[2],
-  avatarUrl: '',
-  joinedAt: '2026-06-12',
-};
-
-const DEFAULT_ADMIN_USER = {
-  id: DEMO_ADMIN_ID,
-  fullName: 'Kirubhashree S',
-  email: 'admin@skillnova.io',
-  role: 'admin',
-  passwordHash: btoa('SkillNova123'),
-  specialty: 'Platform Operations Lead',
-  bio: 'Managing SkillNova creators, course quality reviews, and platform workflows.',
-  avatarGradient: AVATAR_GRADIENTS[1],
-  avatarUrl: '',
-  joinedAt: '2026-01-08',
-};
-
-const SEEDED_DEMO_ACCOUNTS = [
-  DEFAULT_DEMO_USER,
-  DEFAULT_INSTRUCTOR_USER,
-  DEFAULT_ADMIN_USER,
-];
 
 const DEFAULT_DEMO_DATA = {
   enrolledCourses: ['mastering-2d-animation', '3d-stylized-motion-lab', 'interactive-ui-motion'],
@@ -153,28 +112,9 @@ export function AuthProvider({ children }) {
   const [users, setUsers] = useState(() => {
     const stored = readStorage(STORAGE_KEYS.USERS, null);
     if (stored && Array.isArray(stored) && stored.length > 0) {
-      const merged = [...stored];
-      const legacyNameMap = {
-        'Aria Vance': 'Kumar P',
-        'Maya Lin': 'Kaviyapriya S',
-        'Alex Mercer': 'Kirubhashree S',
-      };
-      SEEDED_DEMO_ACCOUNTS.forEach((seed) => {
-        const idx = merged.findIndex((u) => u.email.toLowerCase() === seed.email.toLowerCase());
-        if (idx === -1) {
-          merged.push(seed);
-        } else {
-          const updatedName = legacyNameMap[merged[idx].fullName] || merged[idx].fullName;
-          merged[idx] = {
-            ...merged[idx],
-            fullName: updatedName,
-            role: merged[idx].role || seed.role,
-          };
-        }
-      });
-      return merged;
+      return stored;
     }
-    return SEEDED_DEMO_ACCOUNTS;
+    return [DEFAULT_DEMO_USER];
   });
 
   const [session, setSession] = useState(() => readStorage(STORAGE_KEYS.SESSION, null));
@@ -222,10 +162,7 @@ export function AuthProvider({ children }) {
     const found = users.find((u) => u.id === session.userId);
     if (!found) return null;
     const { passwordHash: _removed, ...safeUser } = found;
-    return {
-      ...safeUser,
-      role: safeUser.role || 'student',
-    };
+    return safeUser;
   }, [session, users]);
 
   const userData = useMemo(() => {
@@ -249,7 +186,7 @@ export function AuthProvider({ children }) {
 
   // Mock Auth Actions
   const login = useCallback(
-    ({ email, password, rememberMe = false, expectedRole }) => {
+    ({ email, password, rememberMe = false }) => {
       const normalized = email.trim().toLowerCase();
       const matched = users.find((u) => u.email.toLowerCase() === normalized);
       if (!matched) {
@@ -258,29 +195,13 @@ export function AuthProvider({ children }) {
       if (matched.passwordHash !== btoa(password)) {
         return { ok: false, error: 'Incorrect password. Please try again.' };
       }
-      const accountRole = matched.role || 'student';
-      if (expectedRole && accountRole !== expectedRole) {
-        const expectedLabel =
-          expectedRole.charAt(0).toUpperCase() + expectedRole.slice(1);
-        const actualLabel =
-          accountRole.charAt(0).toUpperCase() + accountRole.slice(1);
-        return {
-          ok: false,
-          error: `This account is registered as a ${actualLabel}, not a ${expectedLabel}. Please use the ${actualLabel} Login page.`,
-        };
-      }
       setSession({
         userId: matched.id,
-        role: accountRole,
         rememberMe,
         signedInAt: new Date().toISOString(),
       });
       addToast(`Welcome back, ${matched.fullName.split(' ')[0]}!`, 'success');
-      return {
-        ok: true,
-        role: accountRole,
-        redirectTo: getDashboardRoute(accountRole),
-      };
+      return { ok: true };
     },
     [users, addToast]
   );
@@ -295,7 +216,6 @@ export function AuthProvider({ children }) {
         id: `user-${Date.now()}`,
         fullName: fullName.trim(),
         email: normalized,
-        role: 'student',
         passwordHash: btoa(password),
         specialty: 'Animation Explorer',
         bio: 'Learning 2D, 3D, and motion graphics craft on SkillNova.',
@@ -310,7 +230,6 @@ export function AuthProvider({ children }) {
       }));
       setSession({
         userId: newUser.id,
-        role: 'student',
         rememberMe: true,
         signedInAt: new Date().toISOString(),
       });
@@ -546,21 +465,9 @@ export function AuthProvider({ children }) {
     });
   }, [learningStats, userData.notes]);
 
-  const switchDemoRole = useCallback(
-    (nextRole) => {
-      if (!currentUser) return;
-      setSession((prev) =>
-        prev ? { ...prev, role: nextRole } : prev
-      );
-      addToast(`Switched demo view to ${nextRole}.`, 'info');
-    },
-    [currentUser, addToast]
-  );
-
   const value = {
     currentUser,
     isAuthenticated: Boolean(currentUser),
-    userRole: currentUser?.role || 'student',
     enrolledCourses: userData.enrolledCourses,
     activities: userData.activities,
     notes: userData.notes,
@@ -570,7 +477,6 @@ export function AuthProvider({ children }) {
     login,
     signup,
     logout,
-    switchDemoRole,
     updateProfile,
     enrollCourse,
     isEnrolled,

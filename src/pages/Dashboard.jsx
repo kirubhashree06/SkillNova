@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   FiArrowRight,
@@ -12,8 +12,6 @@ import {
   FiCompass,
   FiEdit3,
   FiTarget,
-  FiUser,
-  FiTrendingUp,
 } from 'react-icons/fi';
 import { COURSES } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
@@ -40,12 +38,9 @@ export default function Dashboard() {
     getCourseProgress,
   } = useAuth();
 
-  const [courseFilter, setCourseFilter] = useState('all');
-
-  const enrolledCourseObjects = useMemo(
-    () => enrolledCourses.map((id) => COURSES.find((c) => c.id === id)).filter(Boolean),
-    [enrolledCourses]
-  );
+  const enrolledCourseObjects = enrolledCourses
+    .map((id) => COURSES.find((c) => c.id === id))
+    .filter(Boolean);
 
   const completedCourses = enrolledCourseObjects.filter(
     (c) => getCourseProgress(c.id).percentage === 100
@@ -55,26 +50,19 @@ export default function Dashboard() {
     (c) => getCourseProgress(c.id).percentage < 100
   );
 
-  const displayedEnrolled = useMemo(() => {
-    if (courseFilter === 'in-progress') return continueCourses;
-    if (courseFilter === 'completed') return completedCourses;
-    return enrolledCourseObjects;
-  }, [courseFilter, enrolledCourseObjects, continueCourses, completedCourses]);
-
   const recommendedCourses = COURSES.filter(
     (c) => !enrolledCourses.includes(c.id)
   ).slice(0, 4);
 
   const firstName = currentUser?.fullName?.split(' ')[0] || 'Creator';
   const primaryContinue = continueCourses[0] || enrolledCourseObjects[0];
-  const progressAngle = Math.round((learningStats.overallProgress / 100) * 360);
 
   return (
     <div className="page-shell">
       <div className="container dashboard-shell">
         {/* WELCOME BANNER */}
         <section className="dashboard-welcome">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 590 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 620 }}>
             <span className="eyebrow">
               <span className="dot" /> Student Dashboard
             </span>
@@ -91,56 +79,27 @@ export default function Dashboard() {
             <div style={{ maxWidth: 420, marginTop: 6 }}>
               <ProgressBar
                 value={learningStats.overallProgress}
-                label={`Overall Progress (${learningStats.totalCompletedLessons} lessons completed)`}
+                label="Overall Learning Progress"
                 size="lg"
               />
             </div>
-            <div className="dash-quick-links">
-              <Link to="/courses" className="dash-quick-link">
-                <FiBookOpen /> Courses
-              </Link>
-              <Link to="/explore" className="dash-quick-link">
-                <FiCompass /> Explore
-              </Link>
-              <Link to="/profile" className="dash-quick-link">
-                <FiUser /> Profile
-              </Link>
-            </div>
           </div>
 
-          <div className="dash-welcome-right">
-            <div
-              className="dash-progress-ring"
-              style={{
-                background: `conic-gradient(#A3E635 0deg, #06B6D4 ${Math.max(
-                  0,
-                  progressAngle * 0.65
-                )}deg, #8B5CF6 ${progressAngle}deg, rgba(255,255,255,0.08) ${progressAngle}deg 360deg)`,
-              }}
-              aria-label={`Overall learning progress ${learningStats.overallProgress}%`}
-            >
-              <div className="dash-progress-ring-inner">
-                <span className="dash-ring-value">{learningStats.overallProgress}%</span>
-                <span className="dash-ring-label">Mastery</span>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-              {primaryContinue && (
-                <Button variant="primary" size="sm" to={`/learning/${primaryContinue.id}`}>
-                  <FiPlay /> Continue Learning
-                </Button>
-              )}
-              <Button variant="secondary" size="sm" to="/profile">
-                Edit Profile
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {primaryContinue && (
+              <Button variant="primary" to={`/learning/${primaryContinue.id}`}>
+                <FiPlay /> Continue Learning
               </Button>
-            </div>
+            )}
+            <Button variant="secondary" to="/profile">
+              Edit Profile
+            </Button>
           </div>
         </section>
 
         {/* STATS ROW */}
         <section className="stats-grid" aria-label="Learning Statistics">
-          <div className="glass-card interactive stat-card">
+          <div className="glass-card stat-card">
             <div className="stat-icon" style={{ background: 'rgba(139, 92, 246, 0.18)', color: '#C4B5FD' }}>
               <FiBookOpen />
             </div>
@@ -150,7 +109,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="glass-card interactive stat-card">
+          <div className="glass-card stat-card">
             <div className="stat-icon" style={{ background: 'rgba(163, 230, 53, 0.16)', color: 'var(--accent-lime)' }}>
               <FiCheckCircle />
             </div>
@@ -160,7 +119,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="glass-card interactive stat-card">
+          <div className="glass-card stat-card">
             <div className="stat-icon" style={{ background: 'rgba(6, 182, 212, 0.18)', color: 'var(--accent-cyan)' }}>
               <FiClock />
             </div>
@@ -170,7 +129,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="glass-card interactive stat-card">
+          <div className="glass-card stat-card">
             <div className="stat-icon" style={{ background: 'rgba(251, 191, 36, 0.16)', color: '#FDE047' }}>
               <FiZap />
             </div>
@@ -186,41 +145,15 @@ export default function Dashboard() {
           {/* Enrolled & Continue Learning */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div className="glass-card dash-panel">
-              <div className="dash-panel-header" style={{ flexWrap: 'wrap' }}>
-                <h2>My Learning Tracks</h2>
-                <div className="dash-filter-tabs" role="tablist" aria-label="Filter enrolled courses">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={courseFilter === 'all'}
-                    className={`dash-tab-btn ${courseFilter === 'all' ? 'active' : ''}`}
-                    onClick={() => setCourseFilter('all')}
-                  >
-                    All ({enrolledCourseObjects.length})
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={courseFilter === 'in-progress'}
-                    className={`dash-tab-btn ${courseFilter === 'in-progress' ? 'active' : ''}`}
-                    onClick={() => setCourseFilter('in-progress')}
-                  >
-                    In Progress ({continueCourses.length})
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={courseFilter === 'completed'}
-                    className={`dash-tab-btn ${courseFilter === 'completed' ? 'active' : ''}`}
-                    onClick={() => setCourseFilter('completed')}
-                  >
-                    Completed ({completedCourses.length})
-                  </button>
-                </div>
+              <div className="dash-panel-header">
+                <h2>Continue Learning</h2>
+                <Link to="/courses" className="text-link">
+                  Browse catalog →
+                </Link>
               </div>
 
-              {displayedEnrolled.length > 0 ? (
-                displayedEnrolled.map((course) => {
+              {enrolledCourseObjects.length > 0 ? (
+                enrolledCourseObjects.map((course) => {
                   const prog = getCourseProgress(course.id);
                   const isDone = prog.percentage === 100;
                   return (
@@ -259,55 +192,49 @@ export default function Dashboard() {
                   <div className="empty-state-icon">
                     <FiTarget />
                   </div>
-                  <h3>
-                    {courseFilter === 'completed'
-                      ? 'No completed courses yet'
-                      : courseFilter === 'in-progress'
-                      ? 'No active courses in progress'
-                      : 'No courses enrolled yet'}
-                  </h3>
+                  <h3>No courses enrolled yet</h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                    {courseFilter === 'all'
-                      ? 'Start with a beginner-friendly 2D, UI Animation, or Blender course.'
-                      : 'Switch tabs or continue learning to update your milestones.'}
+                    Start with a beginner-friendly 2D, UI Animation, or Blender course.
                   </p>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={
-                      courseFilter === 'all' ? undefined : () => setCourseFilter('all')
-                    }
-                    to={courseFilter === 'all' ? '/courses' : undefined}
-                  >
-                    {courseFilter === 'all' ? 'Explore Courses' : 'Show All Enrolled'}{' '}
-                    <FiArrowRight />
+                  <Button variant="primary" size="sm" to="/courses">
+                    Explore Courses <FiArrowRight />
                   </Button>
                 </div>
               )}
             </div>
 
-            {enrolledCourseObjects.length > 0 && (
+            {completedCourses.length > 0 && (
               <div className="glass-card dash-panel">
                 <div className="dash-panel-header">
-                  <h2 style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                    <FiTrendingUp style={{ color: 'var(--accent-cyan)' }} /> Track Progress Breakdown
-                  </h2>
+                  <h2>Completed Milestones</h2>
+                  <span className="badge badge-lime">
+                    {completedCourses.length} Finished
+                  </span>
                 </div>
-                <div className="dash-breakdown-list">
-                  {enrolledCourseObjects.map((course) => {
-                    const prog = getCourseProgress(course.id);
-                    return (
-                      <div key={course.id} className="dash-breakdown-item">
-                        <div className="dash-breakdown-meta">
-                          <span>{course.category}</span>
-                          <span className="mono" style={{ color: 'var(--text-secondary)' }}>
-                            {prog.completed}/{prog.total} lessons · {course.duration}
-                          </span>
-                        </div>
-                        <ProgressBar value={prog.percentage} showPercent size="sm" />
-                      </div>
-                    );
-                  })}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+                  {completedCourses.map((course) => (
+                    <Link
+                      key={course.id}
+                      to={`/learning/${course.id}`}
+                      style={{
+                        padding: 16,
+                        borderRadius: 'var(--radius-md)',
+                        background: 'rgba(163, 230, 53, 0.08)',
+                        border: '1px solid rgba(163, 230, 53, 0.3)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 8,
+                      }}
+                    >
+                      <span style={{ color: 'var(--accent-lime)', fontSize: '0.78rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <FiAward /> 100% Complete
+                      </span>
+                      <strong style={{ fontSize: '0.94rem' }}>{course.title}</strong>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                        {course.duration} · {course.category}
+                      </span>
+                    </Link>
+                  ))}
                 </div>
               </div>
             )}

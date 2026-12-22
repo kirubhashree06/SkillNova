@@ -34,8 +34,8 @@ export const PROJECTS = [
   {
     id: 'proj-kinetic-ribbon',
     title: 'Nova Audio Visual Identity',
-    creator: 'Kaviyapriya S',
-    creatorInitials: 'KS',
+    creator: 'Maya Lin',
+    creatorInitials: 'ML',
     category: 'Motion Graphics',
     tier: 'Featured',
     difficulty: 'Intermediate',
