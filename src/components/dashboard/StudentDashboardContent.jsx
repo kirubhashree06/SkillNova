@@ -29,13 +29,13 @@ const STUDENT_SETTINGS_KEY = 'skillnova_student_settings_v1';
 const DEFAULT_STUDENT_MESSAGES = [
   {
     id: 'sm-1',
-    instructor: 'Maya Lin',
+    instructor: 'Kaviyapriya S',
     course: 'Mastering 2D Frame-by-Frame Animation',
     time: '1 hour ago',
     thread: [
       {
         from: 'instructor',
-        text: 'Welcome to the 2D lab, Aria! Feel free to ask anything about your bouncing-ball timing charts.',
+        text: 'Welcome to the 2D lab, Kumar! Feel free to ask anything about your bouncing-ball timing charts.',
       },
     ],
   },

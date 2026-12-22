@@ -94,7 +94,7 @@ export default function AdminDashboard({
   const [notifications, setNotifications] = useState(() => readLS(STORAGE_KEYS.NOTIFS, INITIAL_ADMIN_NOTIFICATIONS));
   const [settings, setSettings] = useState(() =>
     readLS(STORAGE_KEYS.SETTINGS, {
-      adminName: currentUser?.fullName || 'Alex Mercer',
+      adminName: currentUser?.fullName || 'Kirubhashree S',
       platformName: 'SkillNova',
       tagline: 'Learn. Create. Animate.',
       requireCourseApproval: true,

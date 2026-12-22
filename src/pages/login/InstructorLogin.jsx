@@ -5,7 +5,6 @@ import {
   FiLock,
   FiEye,
   FiEyeOff,
-  FiInfo,
   FiArrowLeft,
   FiArrowRight,
   FiZap,
@@ -131,14 +130,6 @@ export default function InstructorLogin() {
               </span>
               <h2>Instructor Login</h2>
               <p>Sign in with your approved instructor credentials.</p>
-            </div>
-
-            <div className="mock-notice">
-              <FiInfo style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-cyan)' }} />
-              <span>
-                <strong>Demo Instructor Login:</strong> Validates only Instructor accounts
-                stored in <code>localStorage</code>.
-              </span>
             </div>
 
             <form className="form-stack" onSubmit={handleSubmit} noValidate>

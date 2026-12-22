@@ -35,7 +35,7 @@ export function getDashboardRoute(role = 'student') {
 
 const DEFAULT_DEMO_USER = {
   id: DEMO_USER_ID,
-  fullName: 'Aria Vance',
+  fullName: 'Kumar P',
   email: 'demo@skillnova.io',
   role: 'student',
   passwordHash: btoa('SkillNova123'), // Demo-only obfuscation; never use in production
@@ -48,7 +48,7 @@ const DEFAULT_DEMO_USER = {
 
 const DEFAULT_INSTRUCTOR_USER = {
   id: DEMO_INSTRUCTOR_ID,
-  fullName: 'Maya Lin',
+  fullName: 'Kaviyapriya S',
   email: 'instructor@skillnova.io',
   role: 'instructor',
   passwordHash: btoa('SkillNova123'),
@@ -61,7 +61,7 @@ const DEFAULT_INSTRUCTOR_USER = {
 
 const DEFAULT_ADMIN_USER = {
   id: DEMO_ADMIN_ID,
-  fullName: 'Alex Mercer',
+  fullName: 'Kirubhashree S',
   email: 'admin@skillnova.io',
   role: 'admin',
   passwordHash: btoa('SkillNova123'),
@@ -154,12 +154,22 @@ export function AuthProvider({ children }) {
     const stored = readStorage(STORAGE_KEYS.USERS, null);
     if (stored && Array.isArray(stored) && stored.length > 0) {
       const merged = [...stored];
+      const legacyNameMap = {
+        'Aria Vance': 'Kumar P',
+        'Maya Lin': 'Kaviyapriya S',
+        'Alex Mercer': 'Kirubhashree S',
+      };
       SEEDED_DEMO_ACCOUNTS.forEach((seed) => {
         const idx = merged.findIndex((u) => u.email.toLowerCase() === seed.email.toLowerCase());
         if (idx === -1) {
           merged.push(seed);
-        } else if (!merged[idx].role) {
-          merged[idx] = { ...merged[idx], role: seed.role };
+        } else {
+          const updatedName = legacyNameMap[merged[idx].fullName] || merged[idx].fullName;
+          merged[idx] = {
+            ...merged[idx],
+            fullName: updatedName,
+            role: merged[idx].role || seed.role,
+          };
         }
       });
       return merged;

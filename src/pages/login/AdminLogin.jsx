@@ -5,7 +5,6 @@ import {
   FiLock,
   FiEye,
   FiEyeOff,
-  FiInfo,
   FiArrowLeft,
   FiArrowRight,
   FiZap,
@@ -125,14 +124,6 @@ export default function AdminLogin() {
               </span>
               <h2>Admin Login</h2>
               <p>Sign in with your administrator credentials to open the console.</p>
-            </div>
-
-            <div className="mock-notice">
-              <FiInfo style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-cyan)' }} />
-              <span>
-                <strong>Demo Admin Login:</strong> Validates only Admin accounts stored in{' '}
-                <code>localStorage</code>. Backend RBAC will replace this in Phase 2.
-              </span>
             </div>
 
             <form className="form-stack" onSubmit={handleSubmit} noValidate>

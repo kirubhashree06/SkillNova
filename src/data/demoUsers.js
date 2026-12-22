@@ -7,7 +7,7 @@
 export const INITIAL_DEMO_USERS = [
   {
     id: 'usr-st-01',
-    name: 'Aria Vance',
+    name: 'Kumar P',
     email: 'demo@skillnova.io',
     role: 'student',
     status: 'Active',
@@ -73,7 +73,7 @@ export const INITIAL_DEMO_USERS = [
   },
   {
     id: 'usr-in-01',
-    name: 'Maya Lin',
+    name: 'Kaviyapriya S',
     email: 'instructor@skillnova.io',
     role: 'instructor',
     status: 'Active',
@@ -135,7 +135,7 @@ export const INITIAL_DEMO_USERS = [
   },
   {
     id: 'usr-ad-01',
-    name: 'Alex Mercer',
+    name: 'Kirubhashree S',
     email: 'admin@skillnova.io',
     role: 'admin',
     status: 'Active',

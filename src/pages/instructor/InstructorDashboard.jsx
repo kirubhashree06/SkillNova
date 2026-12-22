@@ -101,7 +101,7 @@ export default function InstructorDashboard({
   const [messages, setMessages] = useState(() => readLS(STORAGE_KEYS.MESSAGES, INITIAL_MESSAGES));
   const [settings, setSettings] = useState(() =>
     readLS(STORAGE_KEYS.SETTINGS, {
-      displayName: currentUser?.fullName || 'Maya Lin',
+      displayName: currentUser?.fullName || 'Kaviyapriya S',
       specialty: currentUser?.specialty || 'Lead 2D & Motion Director',
       bio: currentUser?.bio || 'Teaching expressive animation craft on SkillNova.',
       emailNotifs: true,
@@ -260,7 +260,7 @@ export default function InstructorDashboard({
         id: `dc-${Date.now()}`,
         ...courseForm,
         status: targetStatus,
-        instructor: settings.displayName || 'Maya Lin',
+        instructor: settings.displayName || 'Kaviyapriya S',
         students: 0,
         rating: 0,
         completionRate: 0,
@@ -473,7 +473,7 @@ export default function InstructorDashboard({
                     <div className="activity-item">
                       <span className="activity-dot" />
                       <div>
-                        <div>Aria Vance submitted <strong>Bouncing Ball Timing Chart</strong></div>
+                        <div>Kumar P submitted <strong>Bouncing Ball Timing Chart</strong></div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>12 min ago</div>
                       </div>
                     </div>

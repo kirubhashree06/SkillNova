@@ -24,7 +24,7 @@ export const INITIAL_DEMO_COURSES = [
     level: 'Beginner',
     duration: '8h 40m',
     thumbnail: '/assets/course-2d.jpg',
-    instructor: 'Maya Lin',
+    instructor: 'Kaviyapriya S',
     students: 1840,
     rating: 4.9,
     completionRate: 78,
@@ -58,7 +58,7 @@ export const INITIAL_DEMO_COURSES = [
     level: 'Intermediate',
     duration: '9h 25m',
     thumbnail: '/assets/course-motion.jpg',
-    instructor: 'Maya Lin',
+    instructor: 'Kaviyapriya S',
     students: 1590,
     rating: 4.9,
     completionRate: 83,
@@ -109,7 +109,7 @@ export const INITIAL_DEMO_COURSES = [
     level: 'Advanced',
     duration: '10h 45m',
     thumbnail: '/assets/course-vfx.jpg',
-    instructor: 'Maya Lin',
+    instructor: 'Kaviyapriya S',
     students: 640,
     rating: 4.7,
     completionRate: 58,
@@ -164,7 +164,7 @@ export const INITIAL_ASSIGNMENTS = [
     gradedCount: 31,
     status: 'Active',
     submissions: [
-      { id: 'sub-1', studentName: 'Aria Vance', submittedAt: '2026-12-19', status: 'Pending', score: '' },
+      { id: 'sub-1', studentName: 'Kumar P', submittedAt: '2026-12-19', status: 'Pending', score: '' },
       { id: 'sub-2', studentName: 'Rohan Kulkarni', submittedAt: '2026-12-18', status: 'Graded', score: '95' },
       { id: 'sub-3', studentName: 'Chloe Bennett', submittedAt: '2026-12-20', status: 'Pending', score: '' },
     ],
@@ -191,7 +191,7 @@ export const INITIAL_ASSIGNMENTS = [
     gradedCount: 14,
     status: 'Completed',
     submissions: [
-      { id: 'sub-6', studentName: 'Aria Vance', submittedAt: '2026-12-10', status: 'Graded', score: '92' },
+      { id: 'sub-6', studentName: 'Kumar P', submittedAt: '2026-12-10', status: 'Graded', score: '92' },
     ],
   },
 ];
@@ -236,13 +236,13 @@ export const INITIAL_QUIZZES = [
 export const INITIAL_MESSAGES = [
   {
     id: 'msg-1',
-    sender: 'Aria Vance',
-    initials: 'AV',
+    sender: 'Kumar P',
+    initials: 'KP',
     course: 'Mastering 2D Frame-by-Frame Animation',
     time: '12 min ago',
     unread: true,
     thread: [
-      { from: 'student', text: 'Hi Maya! Should I animate my anticipation pose on twos or ones for the jump leap?' },
+      { from: 'student', text: 'Hi Kaviyapriya! Should I animate my anticipation pose on twos or ones for the jump leap?' },
     ],
   },
   {

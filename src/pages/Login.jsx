@@ -6,7 +6,6 @@ import {
   FiShield,
   FiArrowRight,
   FiAlertCircle,
-  FiInfo,
 } from 'react-icons/fi';
 import Button from '../components/Button';
 
@@ -123,14 +122,6 @@ export default function Login() {
           </div>
 
           <div className="role-select-footer">
-            <div className="mock-notice" style={{ maxWidth: 640, margin: '0 auto 18px' }}>
-              <FiInfo style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-cyan)' }} />
-              <span>
-                <strong>Phase 1 Frontend Demo:</strong> Each role has its own dedicated login
-                page and validates its assigned demo account in <code>localStorage</code>.
-              </span>
-            </div>
-
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem' }}>
               New student to SkillNova?{' '}
               <Link to="/signup" className="text-link">

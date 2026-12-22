@@ -5,7 +5,6 @@ import {
   FiLock,
   FiEye,
   FiEyeOff,
-  FiInfo,
   FiArrowLeft,
   FiArrowRight,
   FiZap,
@@ -145,14 +144,6 @@ export default function StudentLogin() {
               </span>
               <h2>Student Login</h2>
               <p>Enter your student credentials to open your learning dashboard.</p>
-            </div>
-
-            <div className="mock-notice">
-              <FiInfo style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-cyan)' }} />
-              <span>
-                <strong>Demo Student Login:</strong> Validates only Student accounts
-                stored in <code>localStorage</code>.
-              </span>
             </div>
 
             <form className="form-stack" onSubmit={handleSubmit} noValidate>

@@ -60,9 +60,9 @@ export default function AdminNavbar({
         </button>
 
         <div className="sn-topbar-profile">
-          <span className="sn-topbar-avatar">{getInitials(user?.fullName || 'Alex Mercer')}</span>
+          <span className="sn-topbar-avatar">{getInitials(user?.fullName || 'Kirubhashree S')}</span>
           <div className="sn-topbar-profile-meta">
-            <strong>{user?.fullName || 'Alex Mercer'}</strong>
+            <strong>{user?.fullName || 'Kirubhashree S'}</strong>
             <span>Admin · Demo</span>
           </div>
         </div>

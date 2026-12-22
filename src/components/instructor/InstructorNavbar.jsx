@@ -60,9 +60,9 @@ export default function InstructorNavbar({
         </button>
 
         <div className="sn-topbar-profile">
-          <span className="sn-topbar-avatar">{getInitials(user?.fullName || 'Maya Lin')}</span>
+          <span className="sn-topbar-avatar">{getInitials(user?.fullName || 'Kaviyapriya S')}</span>
           <div className="sn-topbar-profile-meta">
-            <strong>{user?.fullName || 'Maya Lin'}</strong>
+            <strong>{user?.fullName || 'Kaviyapriya S'}</strong>
             <span>Instructor · Demo</span>
           </div>
         </div>
