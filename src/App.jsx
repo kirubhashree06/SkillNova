@@ -6,13 +6,18 @@ import {
   Navigate,
   useLocation,
 } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider, useAuth, getDashboardRoute } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import StudentLogin from './pages/login/StudentLogin';
+import InstructorLogin from './pages/login/InstructorLogin';
+import AdminLogin from './pages/login/AdminLogin';
 import Signup from './pages/Signup';
-import Dashboard from './pages/Dashboard';
+import StudentDashboard from './pages/dashboard/StudentDashboard';
+import InstructorDashboard from './pages/dashboard/InstructorDashboard';
+import AdminDashboard from './pages/dashboard/AdminDashboard';
 import Courses from './pages/Courses';
 import CourseDetails from './pages/CourseDetails';
 import Learning from './pages/Learning';
@@ -166,33 +171,91 @@ function RequireAuth({ children }) {
   return children;
 }
 
+function DashboardRedirect() {
+  const { isAuthenticated, userRole } = useAuth();
+  const location = useLocation();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+  }
+  return <Navigate to={getDashboardRoute(userRole)} replace />;
+}
+
+function RequireRole({ allowedRoles, children }) {
+  const { isAuthenticated, userRole } = useAuth();
+  const location = useLocation();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+  }
+  if (!allowedRoles.includes(userRole)) {
+    return (
+      <Navigate
+        to="/login"
+        state={{
+          from: location.pathname + location.search,
+          accessDenied: true,
+          requiredRoles: allowedRoles,
+          currentRole: userRole,
+        }}
+        replace
+      />
+    );
+  }
+  return children;
+}
+
 function AppLayout() {
   const { pathname } = useLocation();
   const isLearningRoute = pathname.startsWith('/learning/');
+  const isRoleDashboard =
+    pathname === '/dashboard' ||
+    pathname.startsWith('/student/') ||
+    pathname.startsWith('/instructor/') ||
+    pathname.startsWith('/admin/');
 
   return (
     <>
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
-      <ParticleBackdrop />
-      <CursorGlow />
+      {!isRoleDashboard && <ParticleBackdrop />}
+      {!isRoleDashboard && <CursorGlow />}
       <ScrollEffects />
-      <Navbar />
+      {!isRoleDashboard && <Navbar />}
       <div id="main-content" tabIndex={-1} className="app-main-region">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/login/student" element={<StudentLogin />} />
+          <Route path="/login/instructor" element={<InstructorLogin />} />
+          <Route path="/login/admin" element={<AdminLogin />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:courseId" element={<CourseDetails />} />
           <Route path="/explore" element={<Explore />} />
+          <Route path="/dashboard" element={<DashboardRedirect />} />
           <Route
-            path="/dashboard"
+            path="/student/dashboard"
             element={
-              <RequireAuth>
-                <Dashboard />
-              </RequireAuth>
+              <RequireRole allowedRoles={['student']}>
+                <StudentDashboard />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/instructor/dashboard"
+            element={
+              <RequireRole allowedRoles={['instructor']}>
+                <InstructorDashboard />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <RequireRole allowedRoles={['admin']}>
+                <AdminDashboard />
+              </RequireRole>
             }
           />
           <Route
@@ -214,7 +277,7 @@ function AppLayout() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
-      {!isLearningRoute && <Footer />}
+      {!isLearningRoute && !isRoleDashboard && <Footer />}
     </>
   );
 }

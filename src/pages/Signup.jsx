@@ -6,7 +6,6 @@ import {
   FiLock,
   FiEye,
   FiEyeOff,
-  FiInfo,
   FiArrowRight,
   FiAlertCircle,
   FiCheckCircle,
@@ -115,7 +114,7 @@ export default function Signup() {
       return;
     }
 
-    navigate('/dashboard', { replace: true });
+    navigate('/student/dashboard', { replace: true });
   };
 
   return (
@@ -150,15 +149,6 @@ export default function Signup() {
               <p>Set up your SkillNova learner profile in seconds.</p>
             </div>
 
-            <div className="mock-notice">
-              <FiInfo style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-cyan)' }} />
-              <span>
-                <strong>Local Demo Account (Phase 1):</strong> Registration stores demo
-                data locally in your browser&apos;s <code>localStorage</code> for frontend
-                testing only — not real production authentication.
-              </span>
-            </div>
-
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
               {submitError && (
                 <div className="form-alert error" role="alert">
@@ -177,7 +167,7 @@ export default function Signup() {
                     id="signup-name"
                     type="text"
                     className={`form-input has-icon ${errors.fullName ? 'error' : ''}`}
-                    placeholder="Aria Vance"
+                    placeholder="Kumar P"
                     value={form.fullName}
                     onChange={(e) => handleChange('fullName', e.target.value)}
                     onBlur={() => handleBlur('fullName')}
