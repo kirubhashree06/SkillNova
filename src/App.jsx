@@ -11,6 +11,9 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import StudentLogin from './pages/login/StudentLogin';
+import InstructorLogin from './pages/login/InstructorLogin';
+import AdminLogin from './pages/login/AdminLogin';
 import Signup from './pages/Signup';
 import StudentDashboard from './pages/dashboard/StudentDashboard';
 import InstructorDashboard from './pages/dashboard/InstructorDashboard';
@@ -223,6 +226,9 @@ function AppLayout() {
           <Route path="/" element={<Home />} />
           <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/login/student" element={<StudentLogin />} />
+          <Route path="/login/instructor" element={<InstructorLogin />} />
+          <Route path="/login/admin" element={<AdminLogin />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:courseId" element={<CourseDetails />} />

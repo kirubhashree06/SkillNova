@@ -239,7 +239,7 @@ export function AuthProvider({ children }) {
 
   // Mock Auth Actions
   const login = useCallback(
-    ({ email, password, rememberMe = false }) => {
+    ({ email, password, rememberMe = false, expectedRole }) => {
       const normalized = email.trim().toLowerCase();
       const matched = users.find((u) => u.email.toLowerCase() === normalized);
       if (!matched) {
@@ -249,6 +249,16 @@ export function AuthProvider({ children }) {
         return { ok: false, error: 'Incorrect password. Please try again.' };
       }
       const accountRole = matched.role || 'student';
+      if (expectedRole && accountRole !== expectedRole) {
+        const expectedLabel =
+          expectedRole.charAt(0).toUpperCase() + expectedRole.slice(1);
+        const actualLabel =
+          accountRole.charAt(0).toUpperCase() + accountRole.slice(1);
+        return {
+          ok: false,
+          error: `This account is registered as a ${actualLabel}, not a ${expectedLabel}. Please use the ${actualLabel} Login page.`,
+        };
+      }
       setSession({
         userId: matched.id,
         role: accountRole,

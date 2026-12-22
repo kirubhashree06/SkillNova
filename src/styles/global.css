@@ -2202,6 +2202,171 @@ h6 {
 }
 
 /* ============================================================
+   ROLE SELECTION & ROLE-SPECIFIC LOGIN PAGES
+   ============================================================ */
+.role-select-page {
+  min-height: calc(100vh - var(--nav-height));
+  display: flex;
+  align-items: center;
+  padding: 56px 0 80px;
+}
+
+.role-select-header {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.role-select-title {
+  font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+  font-weight: 700;
+}
+
+.role-select-subtitle {
+  color: var(--text-secondary);
+  font-size: 1.08rem;
+}
+
+.role-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 36px;
+}
+
+.role-login-card {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.role-login-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  opacity: 0.8;
+}
+
+.role-login-card.student::before {
+  background: linear-gradient(90deg, #A3E635, #06B6D4);
+}
+
+.role-login-card.instructor::before {
+  background: linear-gradient(90deg, #8B5CF6, #06B6D4);
+}
+
+.role-login-card.admin::before {
+  background: linear-gradient(90deg, #06B6D4, #A3E635);
+}
+
+.role-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.role-card-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.role-card-icon.student {
+  background: rgba(163, 230, 53, 0.16);
+  color: var(--accent-lime);
+}
+
+.role-card-icon.instructor {
+  background: rgba(139, 92, 246, 0.2);
+  color: #C4B5FD;
+}
+
+.role-card-icon.admin {
+  background: rgba(6, 182, 212, 0.18);
+  color: var(--accent-cyan);
+}
+
+.role-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.role-card-body h2 {
+  font-size: 1.38rem;
+}
+
+.role-card-body p {
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.role-select-footer {
+  text-align: center;
+}
+
+.back-role-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-bottom: 18px;
+  transition: color var(--transition-fast);
+}
+
+.back-role-link:hover {
+  color: var(--accent-cyan);
+}
+
+.role-visual-student {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(163, 230, 53, 0.18), transparent 52%),
+    radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.24), transparent 55%),
+    var(--bg-secondary);
+}
+
+.role-visual-admin {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(6, 182, 212, 0.26), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(163, 230, 53, 0.14), transparent 52%),
+    var(--bg-secondary);
+}
+
+@media (max-width: 1024px) {
+  .role-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .role-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .role-select-page {
+    padding: 36px 0 60px;
+  }
+}
+
+/* ============================================================
    COURSES PAGE & FILTERS
    ============================================================ */
 .page-hero {
