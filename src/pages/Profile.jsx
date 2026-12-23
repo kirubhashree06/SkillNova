@@ -17,6 +17,7 @@ import { COURSES } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
 import ProgressBar from '../components/ProgressBar';
 import Button from '../components/Button';
+import ChangePasswordCard from '../components/ChangePasswordCard';
 
 const BIO_MAX_LENGTH = 240;
 
@@ -458,6 +459,8 @@ export default function Profile() {
               </div>
             )}
           </div>
+
+          <ChangePasswordCard />
         </div>
       </div>
     </div>
