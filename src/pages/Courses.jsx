@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FiSearch, FiX, FiCompass, FiSliders } from 'react-icons/fi';
 import { CATEGORIES, COURSES } from '../data/courses';
+import { courseService } from '../services/courseService';
+import { normalizeCourseDto } from '../utils/courseMapper';
 import CourseCard from '../components/CourseCard';
 import Button from '../components/Button';
 
@@ -22,6 +24,30 @@ export default function Courses() {
   const [searchQuery, setSearchQuery] = useState('');
   const [difficulty, setDifficulty] = useState(initialLevel);
   const [sortBy, setSortBy] = useState('featured');
+  const [catalogCourses, setCatalogCourses] = useState(COURSES);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const remote = await courseService.listCourses();
+        if (active && Array.isArray(remote) && remote.length > 0) {
+          setCatalogCourses(remote.map(normalizeCourseDto).filter(Boolean));
+        }
+      } catch (err) {
+        if (active) {
+          setCatalogError(err?.message || 'Unable to load live catalog from server.');
+        }
+      } finally {
+        if (active) setCatalogLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'All');
@@ -54,16 +80,16 @@ export default function Courses() {
   };
 
   const categoryCounts = useMemo(() => {
-    const counts = { All: COURSES.length };
-    COURSES.forEach((course) => {
+    const counts = { All: catalogCourses.length };
+    catalogCourses.forEach((course) => {
       counts[course.category] = (counts[course.category] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [catalogCourses]);
 
   const filteredCourses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matched = COURSES.filter((course) => {
+    const matched = catalogCourses.filter((course) => {
       const matchCat =
         selectedCategory === 'All' || course.category === selectedCategory;
       const matchLevel = difficulty === 'All' || course.level === difficulty;
@@ -96,7 +122,7 @@ export default function Courses() {
         sorted.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
     }
     return sorted;
-  }, [selectedCategory, difficulty, searchQuery, sortBy]);
+  }, [catalogCourses, selectedCategory, difficulty, searchQuery, sortBy]);
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() ||
@@ -124,9 +150,19 @@ export default function Courses() {
             Explore <span className="text-gradient">Creative Tracks</span>
           </h1>
           <p className="section-subtitle">
-            Browse {COURSES.length} studio-crafted courses spanning 2D animation, 3D modeling,
+            Browse {catalogCourses.length} studio-crafted courses spanning 2D animation, 3D modeling,
             motion graphics, character rigging, UI motion, VFX, Blender, and After Effects.
           </p>
+          {catalogError && (
+            <div className="form-alert error" role="status" style={{ marginTop: 16, maxWidth: 680 }}>
+              {catalogError}
+            </div>
+          )}
+          {catalogLoading && (
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: 8 }}>
+              Syncing latest published courses...
+            </p>
+          )}
         </div>
       </section>
 
