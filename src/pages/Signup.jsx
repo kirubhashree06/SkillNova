@@ -6,7 +6,6 @@ import {
   FiLock,
   FiEye,
   FiEyeOff,
-  FiInfo,
   FiArrowRight,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
@@ -27,6 +26,7 @@ export default function Signup() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const validate = () => {
     const next = {};
@@ -58,23 +58,25 @@ export default function Signup() {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError('');
     if (!validate()) return;
 
-    const result = signup({
+    setSubmitting(true);
+    const result = await signup({
       fullName: form.fullName,
       email: form.email,
       password: form.password,
     });
+    setSubmitting(false);
 
     if (!result.ok) {
       setSubmitError(result.error);
       return;
     }
 
-    navigate('/dashboard', { replace: true });
+    navigate(result.redirectTo || '/student/dashboard', { replace: true });
   };
 
   return (
@@ -98,7 +100,7 @@ export default function Signup() {
           </div>
 
           <div style={{ color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-            No credit card required · Instant local studio workspace
+            Create your Student account · Instant access to SkillNova courses
           </div>
         </div>
 
@@ -106,19 +108,11 @@ export default function Signup() {
           <div className="glass-card auth-card">
             <div className="auth-card-header">
               <h2>Create Account</h2>
-              <p>Set up your SkillNova learner profile in seconds.</p>
-            </div>
-
-            <div className="mock-notice">
-              <FiInfo style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-cyan)' }} />
-              <span>
-                <strong>Local Demo Account:</strong> Registration saves securely to
-                your browser&apos;s <code>localStorage</code> for Phase 1 frontend testing.
-              </span>
+              <p>Set up your SkillNova student profile in seconds.</p>
             </div>
 
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
-              {submitError && <div className="form-alert error">{submitError}</div>}
+              {submitError && <div className="form-alert error" role="alert">{submitError}</div>}
 
               <div className="form-group">
                 <label htmlFor="signup-name" className="form-label">
@@ -130,7 +124,7 @@ export default function Signup() {
                     id="signup-name"
                     type="text"
                     className={`form-input has-icon ${errors.fullName ? 'error' : ''}`}
-                    placeholder="Aria Vance"
+                    placeholder="Kumar P"
                     value={form.fullName}
                     onChange={(e) => handleChange('fullName', e.target.value)}
                     autoComplete="name"
@@ -149,7 +143,7 @@ export default function Signup() {
                     id="signup-email"
                     type="email"
                     className={`form-input has-icon ${errors.email ? 'error' : ''}`}
-                    placeholder="aria@studio.com"
+                    placeholder="you@studio.com"
                     value={form.email}
                     onChange={(e) => handleChange('email', e.target.value)}
                     autoComplete="email"
@@ -232,8 +226,8 @@ export default function Signup() {
                 {errors.agreeTerms && <span className="field-error">{errors.agreeTerms}</span>}
               </div>
 
-              <Button type="submit" variant="primary" size="lg" block>
-                Create Account <FiArrowRight />
+              <Button type="submit" variant="primary" size="lg" block disabled={submitting}>
+                {submitting ? 'Creating Account...' : 'Create Account'} <FiArrowRight />
               </Button>
             </form>
 

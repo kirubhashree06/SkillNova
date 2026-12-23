@@ -1545,18 +1545,122 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 0.94rem;
 }
 
-.mock-notice {
+.role-portal-page {
+  min-height: calc(100vh - 160px);
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 11px 14px;
-  border-radius: var(--radius-sm);
-  background: rgba(6, 182, 212, 0.1);
-  border: 1px solid rgba(6, 182, 212, 0.28);
-  color: #CFFAFE;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  margin-bottom: 20px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px 0 80px;
+}
+
+.role-portal-header {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 44px;
+}
+
+.role-portal-header h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 14px 0 12px;
+}
+
+.role-portal-header p {
+  color: var(--text-secondary);
+  font-size: 1.04rem;
+}
+
+.role-portal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.role-portal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 26px;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.role-portal-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--role-accent, var(--accent-purple));
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35), 0 0 0 1px color-mix(in srgb, var(--role-accent, #8B5CF6) 35%, transparent);
+}
+
+.role-portal-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  color: var(--role-accent, var(--accent-purple));
+  background: color-mix(in srgb, var(--role-accent, #8B5CF6) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--role-accent, #8B5CF6) 35%, transparent);
+}
+
+.role-portal-card h2 {
+  font-size: 1.38rem;
+  margin: 0;
+}
+
+.role-portal-card p {
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  flex: 1;
+}
+
+.role-portal-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--role-accent, var(--accent-purple));
+  margin-top: 6px;
+}
+
+.role-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 14px;
+}
+
+.role-badge-pill.student {
+  color: #C4B5FD;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.role-badge-pill.instructor {
+  color: #67E8F9;
+  background: rgba(6, 182, 212, 0.16);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+}
+
+.role-badge-pill.admin {
+  color: #D9F99D;
+  background: rgba(163, 230, 53, 0.14);
+  border: 1px solid rgba(163, 230, 53, 0.35);
+}
+
+@media (max-width: 960px) {
+  .role-portal-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .form-stack {

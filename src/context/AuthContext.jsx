@@ -1,19 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { COURSES, ACHIEVEMENT_DEFINITIONS } from '../data/courses';
-
-/**
- * [PHASE 1 MOCK AUTH & PERSISTENCE LAYER]
- * All user accounts, sessions, enrollments, lesson completions, and notes
- * are stored locally in `localStorage` to simulate backend behavior.
- * In Phase 2, swap these helper functions with REST / JWT API calls while
- * keeping the same exported context interface.
- */
-
-const STORAGE_KEYS = {
-  USERS: 'skillnova_users_v1',
-  SESSION: 'skillnova_session_v1',
-  DATA: 'skillnova_user_data_v1',
-};
+import { authService } from '../services/authService';
+import { refreshAccessToken, setAccessToken } from '../services/api';
 
 const AVATAR_GRADIENTS = [
   'linear-gradient(135deg, #8B5CF6, #06B6D4)',
@@ -23,74 +11,40 @@ const AVATAR_GRADIENTS = [
   'linear-gradient(135deg, #38BDF8, #6366F1)',
 ];
 
-const DEMO_USER_ID = 'demo-student-01';
-
-const DEFAULT_DEMO_USER = {
-  id: DEMO_USER_ID,
-  fullName: 'Aria Vance',
-  email: 'demo@skillnova.io',
-  passwordHash: btoa('SkillNova123'), // Demo-only obfuscation; never use in production
-  specialty: '3D & Motion Graphics Artist',
-  bio: 'Passionate about stylized sci-fi lighting, kinetic typography, and fluid character arcs.',
-  avatarGradient: AVATAR_GRADIENTS[0],
-  avatarUrl: '',
-  joinedAt: '2026-09-14',
-};
-
-const DEFAULT_DEMO_DATA = {
-  enrolledCourses: ['mastering-2d-animation', '3d-stylized-motion-lab', 'interactive-ui-motion'],
-  completedLessons: {
-    'mastering-2d-animation': ['2d-1', '2d-2', '2d-3'],
-    '3d-stylized-motion-lab': ['3d-1', '3d-2'],
-    'interactive-ui-motion': ['ui-1', 'ui-2', 'ui-3', 'ui-4', 'ui-5'],
-  },
-  notes: {
-    'mastering-2d-animation::2d-1':
-      'Key takeaway: Favor fewer frames on fast arcs and cluster breakdowns near ease-in/ease-out extremes.',
-  },
-  activities: [
-    {
-      id: 'act-1',
-      text: 'Completed "Performance Optimization & Reduced Motion" in Interactive UI Motion',
-      time: '2 hours ago',
-    },
-    {
-      id: 'act-2',
-      text: 'Unlocked the Render Master achievement badge',
-      time: '2 hours ago',
-    },
-    {
-      id: 'act-3',
-      text: 'Saved notes on Timing, Spacing & Bouncing Ball Lab',
-      time: 'Yesterday',
-    },
-    {
-      id: 'act-4',
-      text: 'Enrolled in 3D Animation & Stylized Motion Lab',
-      time: '3 days ago',
-    },
-  ],
-  streakDays: 9,
-};
-
-function readStorage(key, fallback) {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
+export function getDashboardRoute(role = 'student') {
+  const normalized = String(role || 'student').toLowerCase();
+  if (normalized === 'instructor') return '/instructor/dashboard';
+  if (normalized === 'admin') return '/admin/dashboard';
+  return '/student/dashboard';
 }
 
-function writeStorage(key, value) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Gracefully ignore storage quota issues
-  }
+function normalizeUser(apiUser) {
+  if (!apiUser) return null;
+  const role = String(apiUser.role || 'STUDENT').toLowerCase();
+  const gradientIdx = Math.abs(Number(apiUser.id || 0)) % AVATAR_GRADIENTS.length;
+  return {
+    id: apiUser.id,
+    fullName: apiUser.fullName,
+    email: apiUser.email,
+    phone: apiUser.phone || '',
+    role,
+    specialty: apiUser.specialization || (
+      role === 'admin'
+        ? 'Platform Operations Lead'
+        : role === 'instructor'
+          ? 'Animation Instructor'
+          : 'Animation Explorer'
+    ),
+    bio: apiUser.bio || '',
+    avatarGradient: AVATAR_GRADIENTS[gradientIdx],
+    avatarUrl: apiUser.profileImage || '',
+    streakDays: apiUser.streakDays || 1,
+    accountStatus: apiUser.accountStatus || 'ACTIVE',
+    joinedAt: apiUser.createdAt ? String(apiUser.createdAt).slice(0, 10) : '',
+  };
 }
 
-function createEmptyUserData() {
+function createEmptyUserData(streakDays = 1) {
   return {
     enrolledCourses: [],
     completedLessons: {},
@@ -102,52 +56,17 @@ function createEmptyUserData() {
         time: 'Just now',
       },
     ],
-    streakDays: 1,
+    streakDays,
   };
 }
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [users, setUsers] = useState(() => {
-    const stored = readStorage(STORAGE_KEYS.USERS, null);
-    if (stored && Array.isArray(stored) && stored.length > 0) {
-      return stored;
-    }
-    return [DEFAULT_DEMO_USER];
-  });
-
-  const [session, setSession] = useState(() => readStorage(STORAGE_KEYS.SESSION, null));
-
-  const [allUserData, setAllUserData] = useState(() => {
-    const stored = readStorage(STORAGE_KEYS.DATA, null);
-    if (stored && typeof stored === 'object') {
-      return stored;
-    }
-    return { [DEMO_USER_ID]: DEFAULT_DEMO_DATA };
-  });
-
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [allUserData, setAllUserData] = useState({});
   const [toasts, setToasts] = useState([]);
-
-  useEffect(() => {
-    writeStorage(STORAGE_KEYS.USERS, users);
-  }, [users]);
-
-  useEffect(() => {
-    if (session) {
-      writeStorage(STORAGE_KEYS.SESSION, session);
-    } else {
-      try {
-        window.localStorage.removeItem(STORAGE_KEYS.SESSION);
-      } catch {
-        // ignore
-      }
-    }
-  }, [session]);
-
-  useEffect(() => {
-    writeStorage(STORAGE_KEYS.DATA, allUserData);
-  }, [allUserData]);
 
   const addToast = useCallback((message, type = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -157,24 +76,36 @@ export function AuthProvider({ children }) {
     }, 3400);
   }, []);
 
-  const currentUser = useMemo(() => {
-    if (!session?.userId) return null;
-    const found = users.find((u) => u.id === session.userId);
-    if (!found) return null;
-    const { passwordHash: _removed, ...safeUser } = found;
-    return safeUser;
-  }, [session, users]);
+  // Restore authenticated session from HttpOnly refresh-token cookie on load
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const refreshed = await refreshAccessToken();
+        if (active && refreshed?.user) {
+          setCurrentUser(normalizeUser(refreshed.user));
+        }
+      } catch {
+        setAccessToken(null);
+      } finally {
+        if (active) setAuthLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const userData = useMemo(() => {
     if (!currentUser) return createEmptyUserData();
-    return allUserData[currentUser.id] || createEmptyUserData();
+    return allUserData[currentUser.id] || createEmptyUserData(currentUser.streakDays || 1);
   }, [allUserData, currentUser]);
 
   const updateCurrentUserData = useCallback(
     (updater) => {
       if (!currentUser) return;
       setAllUserData((prev) => {
-        const current = prev[currentUser.id] || createEmptyUserData();
+        const current = prev[currentUser.id] || createEmptyUserData(currentUser.streakDays || 1);
         return {
           ...prev,
           [currentUser.id]: updater(current),
@@ -184,82 +115,99 @@ export function AuthProvider({ children }) {
     [currentUser]
   );
 
-  // Mock Auth Actions
+  // Real Spring Boot JWT Authentication
   const login = useCallback(
-    ({ email, password, rememberMe = false }) => {
-      const normalized = email.trim().toLowerCase();
-      const matched = users.find((u) => u.email.toLowerCase() === normalized);
-      if (!matched) {
-        return { ok: false, error: 'No account found with that email address.' };
+    async ({ email, password, expectedRole }) => {
+      try {
+        const data = await authService.login({
+          email: email.trim(),
+          password,
+          expectedRole,
+        });
+        const user = normalizeUser(data?.user);
+        if (!user) {
+          return { ok: false, error: 'Authentication failed. Please try again.' };
+        }
+        if (expectedRole && user.role !== expectedRole.toLowerCase()) {
+          await authService.logout();
+          setCurrentUser(null);
+          return {
+            ok: false,
+            error: `This account is registered as ${user.role}, not ${expectedRole}. Please use the ${user.role} Login page.`,
+          };
+        }
+        setCurrentUser(user);
+        addToast(`Welcome back, ${user.fullName.split(' ')[0]}!`, 'success');
+        return {
+          ok: true,
+          user,
+          role: user.role,
+          redirectTo: getDashboardRoute(user.role),
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err?.message || 'Unable to sign in. Please check your credentials.',
+        };
       }
-      if (matched.passwordHash !== btoa(password)) {
-        return { ok: false, error: 'Incorrect password. Please try again.' };
-      }
-      setSession({
-        userId: matched.id,
-        rememberMe,
-        signedInAt: new Date().toISOString(),
-      });
-      addToast(`Welcome back, ${matched.fullName.split(' ')[0]}!`, 'success');
-      return { ok: true };
     },
-    [users, addToast]
+    [addToast]
   );
 
+  // Real Spring Boot Registration (MySQL-backed, assigns STUDENT role)
   const signup = useCallback(
-    ({ fullName, email, password }) => {
-      const normalized = email.trim().toLowerCase();
-      if (users.some((u) => u.email.toLowerCase() === normalized)) {
-        return { ok: false, error: 'An account with this email already exists.' };
+    async ({ fullName, email, password }) => {
+      try {
+        const data = await authService.register({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          password,
+        });
+        const user = normalizeUser(data?.user);
+        if (!user) {
+          return { ok: false, error: 'Registration failed. Please try again.' };
+        }
+        setCurrentUser(user);
+        addToast(`Account created! Welcome to SkillNova, ${user.fullName.split(' ')[0]}.`, 'success');
+        return {
+          ok: true,
+          user,
+          role: user.role,
+          redirectTo: getDashboardRoute(user.role),
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err?.message || 'Unable to create account. Please try again.',
+        };
       }
-      const newUser = {
-        id: `user-${Date.now()}`,
-        fullName: fullName.trim(),
-        email: normalized,
-        passwordHash: btoa(password),
-        specialty: 'Animation Explorer',
-        bio: 'Learning 2D, 3D, and motion graphics craft on SkillNova.',
-        avatarGradient: AVATAR_GRADIENTS[users.length % AVATAR_GRADIENTS.length],
-        avatarUrl: '',
-        joinedAt: new Date().toISOString().slice(0, 10),
-      };
-      setUsers((prev) => [...prev, newUser]);
-      setAllUserData((prev) => ({
-        ...prev,
-        [newUser.id]: createEmptyUserData(),
-      }));
-      setSession({
-        userId: newUser.id,
-        rememberMe: true,
-        signedInAt: new Date().toISOString(),
-      });
-      addToast(`Account created! Welcome to SkillNova, ${newUser.fullName.split(' ')[0]}.`, 'success');
-      return { ok: true };
     },
-    [users, addToast]
+    [addToast]
   );
 
-  const logout = useCallback(() => {
-    setSession(null);
-    addToast('Signed out successfully.', 'info');
+  const logout = useCallback(async () => {
+    try {
+      await authService.logout();
+    } finally {
+      setCurrentUser(null);
+      addToast('Signed out successfully.', 'info');
+    }
   }, [addToast]);
 
   const updateProfile = useCallback(
     (updates) => {
       if (!currentUser) return;
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === currentUser.id
-            ? {
-                ...u,
-                fullName: updates.fullName?.trim() || u.fullName,
-                specialty: updates.specialty?.trim() ?? u.specialty,
-                bio: updates.bio?.trim() ?? u.bio,
-                avatarGradient: updates.avatarGradient ?? u.avatarGradient,
-                avatarUrl: updates.avatarUrl ?? u.avatarUrl,
-              }
-            : u
-        )
+      setCurrentUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              fullName: updates.fullName?.trim() || prev.fullName,
+              specialty: updates.specialty?.trim() ?? prev.specialty,
+              bio: updates.bio?.trim() ?? prev.bio,
+              avatarGradient: updates.avatarGradient ?? prev.avatarGradient,
+              avatarUrl: updates.avatarUrl ?? prev.avatarUrl,
+            }
+          : prev
       );
       updateCurrentUserData((data) => ({
         ...data,
@@ -272,7 +220,7 @@ export function AuthProvider({ children }) {
           ...data.activities,
         ].slice(0, 10),
       }));
-      addToast('Profile changes saved locally.', 'success');
+      addToast('Profile updated.', 'success');
     },
     [currentUser, updateCurrentUserData, addToast]
   );
@@ -400,7 +348,6 @@ export function AuthProvider({ children }) {
     [userData.notes]
   );
 
-  // Derived analytics
   const learningStats = useMemo(() => {
     const enrolledIds = userData.enrolledCourses;
     let totalCompletedLessons = 0;
@@ -431,9 +378,9 @@ export function AuthProvider({ children }) {
       totalCompletedLessons,
       overallProgress,
       totalHours: Math.round(estimatedHours * 10) / 10,
-      streakDays: userData.streakDays || 1,
+      streakDays: currentUser?.streakDays || userData.streakDays || 1,
     };
-  }, [userData.enrolledCourses, userData.streakDays, getCourseProgress]);
+  }, [userData.enrolledCourses, userData.streakDays, currentUser?.streakDays, getCourseProgress]);
 
   const achievements = useMemo(() => {
     const hasNotes = Object.values(userData.notes || {}).some((n) => n && n.trim().length > 0);
@@ -468,6 +415,8 @@ export function AuthProvider({ children }) {
   const value = {
     currentUser,
     isAuthenticated: Boolean(currentUser),
+    authLoading,
+    userRole: currentUser?.role || 'student',
     enrolledCourses: userData.enrolledCourses,
     activities: userData.activities,
     notes: userData.notes,

@@ -79,7 +79,7 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} SkillNova Studio. All rights reserved.</span>
-          <span>Phase 1 Frontend Prototype · Local mock data &amp; localStorage persistence</span>
+          <span>SkillNova · Learn. Create. Animate.</span>
         </div>
       </div>
     </footer>

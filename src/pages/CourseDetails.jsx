@@ -249,7 +249,7 @@ export default function CourseDetails() {
                   Free
                 </span>
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  Phase 1 Open Access
+                  Open Access
                 </span>
               </div>
             </div>
@@ -277,7 +277,7 @@ export default function CourseDetails() {
               {enrolled ? 'Resume Course' : 'Enroll Now'} <FiArrowRight />
             </Button>
             <p style={{ textAlign: 'center', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              Progress &amp; notes persist automatically in localStorage
+              Track your lesson progress and personal notes inside your workspace
             </p>
           </aside>
         </div>

@@ -6,13 +6,18 @@ import {
   Navigate,
   useLocation,
 } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider, useAuth, getDashboardRoute } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import StudentLogin from './pages/login/StudentLogin';
+import InstructorLogin from './pages/login/InstructorLogin';
+import AdminLogin from './pages/login/AdminLogin';
 import Signup from './pages/Signup';
-import Dashboard from './pages/Dashboard';
+import StudentDashboard from './pages/dashboard/StudentDashboard';
+import InstructorDashboard from './pages/dashboard/InstructorDashboard';
+import AdminDashboard from './pages/dashboard/AdminDashboard';
 import Courses from './pages/Courses';
 import CourseDetails from './pages/CourseDetails';
 import Learning from './pages/Learning';
@@ -157,37 +162,98 @@ function ScrollEffects() {
   return null;
 }
 
-function RequireAuth({ children }) {
-  const { isAuthenticated } = useAuth();
+function RequireAuth({ children, allowedRoles }) {
+  const { isAuthenticated, authLoading, userRole } = useAuth();
   const location = useLocation();
+
+  if (authLoading) {
+    return (
+      <div className="app-loader" role="status" aria-label="Checking session">
+        <div className="loader-orbit">
+          <div className="loader-ring" />
+          <div className="loader-ring" />
+        </div>
+        <div className="loader-text">Verifying Session</div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
+
+  if (allowedRoles && !allowedRoles.includes(userRole)) {
+    return <Navigate to={getDashboardRoute(userRole)} replace />;
+  }
+
   return children;
+}
+
+function DashboardRedirect() {
+  const { isAuthenticated, authLoading, userRole } = useAuth();
+  if (authLoading) {
+    return (
+      <div className="app-loader" role="status" aria-label="Loading dashboard">
+        <div className="loader-orbit">
+          <div className="loader-ring" />
+          <div className="loader-ring" />
+        </div>
+        <div className="loader-text">SkillNova Studio</div>
+      </div>
+    );
+  }
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  return <Navigate to={getDashboardRoute(userRole)} replace />;
 }
 
 function AppLayout() {
   const { pathname } = useLocation();
   const isLearningRoute = pathname.startsWith('/learning/');
+  const isUnifiedDashboardRoute =
+    pathname.startsWith('/student/dashboard') ||
+    pathname.startsWith('/instructor/dashboard') ||
+    pathname.startsWith('/admin/dashboard');
 
   return (
     <>
       <ParticleBackdrop />
       <CursorGlow />
       <ScrollEffects />
-      <Navbar />
+      {!isUnifiedDashboardRoute && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/login/student" element={<StudentLogin />} />
+        <Route path="/login/instructor" element={<InstructorLogin />} />
+        <Route path="/login/admin" element={<AdminLogin />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:courseId" element={<CourseDetails />} />
         <Route path="/explore" element={<Explore />} />
+        <Route path="/dashboard" element={<DashboardRedirect />} />
         <Route
-          path="/dashboard"
+          path="/student/dashboard"
           element={
-            <RequireAuth>
-              <Dashboard />
+            <RequireAuth allowedRoles={['student']}>
+              <StudentDashboard />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/instructor/dashboard"
+          element={
+            <RequireAuth allowedRoles={['instructor']}>
+              <InstructorDashboard />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <RequireAuth allowedRoles={['admin']}>
+              <AdminDashboard />
             </RequireAuth>
           }
         />
@@ -209,7 +275,7 @@ function AppLayout() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      {!isLearningRoute && <Footer />}
+      {!isLearningRoute && !isUnifiedDashboardRoute && <Footer />}
     </>
   );
 }
@@ -218,7 +284,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setLoading(false), 450);
+    const timer = window.setTimeout(() => setLoading(false), 350);
     return () => window.clearTimeout(timer);
   }, []);
 

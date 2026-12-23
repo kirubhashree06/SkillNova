@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FiMenu, FiX, FiLogOut, FiGrid, FiPlay } from 'react-icons/fi';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, getDashboardRoute } from '../context/AuthContext';
 import Button from './Button';
 
 function getInitials(name = 'SN') {
@@ -14,7 +14,8 @@ function getInitials(name = 'SN') {
 }
 
 export default function Navbar() {
-  const { currentUser, isAuthenticated, logout } = useAuth();
+  const { currentUser, isAuthenticated, userRole, logout } = useAuth();
+  const dashboardPath = getDashboardRoute(userRole);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -44,10 +45,10 @@ export default function Navbar() {
     navigate('/#about');
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     setMobileOpen(false);
-    navigate('/');
+    navigate('/login');
   };
 
   return (
@@ -78,7 +79,7 @@ export default function Navbar() {
             </a>
             {isAuthenticated && (
               <NavLink
-                to="/dashboard"
+                to={dashboardPath}
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               >
                 Dashboard
@@ -149,7 +150,7 @@ export default function Navbar() {
         </a>
         {isAuthenticated ? (
           <>
-            <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <NavLink to={dashboardPath} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <FiGrid style={{ display: 'inline', marginRight: 8, verticalAlign: '-2px' }} />
               Dashboard
             </NavLink>

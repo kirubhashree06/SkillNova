@@ -530,8 +530,7 @@ export default function Learning() {
               {activeTab === 'notes' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-                    Jot down keyframe notes, shortcuts, or inspiration. Saved directly to{' '}
-                    <code>localStorage</code> for this lesson.
+                    Jot down keyframe notes, shortcuts, or inspiration for this lesson.
                   </p>
                   <textarea
                     className="notes-textarea"
