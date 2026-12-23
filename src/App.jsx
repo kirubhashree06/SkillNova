@@ -9,6 +9,7 @@ import {
 import { AuthProvider, useAuth, getDashboardRoute } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ErrorBoundary from './components/ErrorBoundary';
 import Home from './pages/Home';
 import RoleSelection from './pages/RoleSelection';
 import StudentLogin from './pages/StudentLogin';
@@ -336,10 +337,12 @@ export default function App() {
   }
 
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <AppLayout />
-      </BrowserRouter>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppLayout />
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
