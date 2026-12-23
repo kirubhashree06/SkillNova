@@ -219,7 +219,7 @@ export default function Profile() {
             <form className="glass-card dash-panel form-stack" onSubmit={handleSave} noValidate>
               <div className="dash-panel-header" style={{ marginBottom: 4 }}>
                 <h2 style={{ fontSize: '1.3rem' }}>Edit Profile Information</h2>
-                <span className="badge badge-cyan">LocalStorage Sync</span>
+                <span className="badge badge-cyan">Profile Editor</span>
               </div>
 
               <div className="form-group">

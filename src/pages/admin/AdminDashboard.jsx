@@ -269,9 +269,8 @@ export default function AdminDashboard({
               <div className="sn-page-head">
                 <div>
                   <h1>Admin Operations Overview</h1>
-                  <p>Monitor users, instructor applications, course approvals, and demo analytics.</p>
+                  <p>Monitor users, instructor applications, course approvals, and analytics.</p>
                 </div>
-                <span className="sn-demo-pill"><FiInfo /> Frontend demo console (no backend auth)</span>
               </div>
 
               <div className="sn-kpi-grid">
@@ -946,7 +945,7 @@ export default function AdminDashboard({
               <div className="sn-page-head">
                 <div>
                   <h1>Platform Settings</h1>
-                  <p>Configure admin profile and demo platform preferences in localStorage.</p>
+                  <p>Configure admin profile and platform preferences.</p>
                 </div>
               </div>
 

@@ -10,10 +10,10 @@ import { AuthProvider, useAuth, getDashboardRoute } from './context/AuthContext'
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import Login from './pages/Login';
-import StudentLogin from './pages/login/StudentLogin';
-import InstructorLogin from './pages/login/InstructorLogin';
-import AdminLogin from './pages/login/AdminLogin';
+import RoleSelection from './pages/RoleSelection';
+import StudentLogin from './pages/StudentLogin';
+import InstructorLogin from './pages/InstructorLogin';
+import AdminLogin from './pages/AdminLogin';
 import Signup from './pages/Signup';
 import StudentDashboard from './pages/dashboard/StudentDashboard';
 import InstructorDashboard from './pages/dashboard/InstructorDashboard';
@@ -163,8 +163,19 @@ function ScrollEffects() {
 }
 
 function RequireAuth({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, authLoading } = useAuth();
   const location = useLocation();
+  if (authLoading) {
+    return (
+      <div className="app-loader" role="status" aria-label="Checking session">
+        <div className="loader-orbit">
+          <div className="loader-ring" />
+          <div className="loader-ring" />
+        </div>
+        <div className="loader-text">Verifying Session</div>
+      </div>
+    );
+  }
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
@@ -172,8 +183,19 @@ function RequireAuth({ children }) {
 }
 
 function DashboardRedirect() {
-  const { isAuthenticated, userRole } = useAuth();
+  const { isAuthenticated, authLoading, userRole } = useAuth();
   const location = useLocation();
+  if (authLoading) {
+    return (
+      <div className="app-loader" role="status" aria-label="Loading dashboard">
+        <div className="loader-orbit">
+          <div className="loader-ring" />
+          <div className="loader-ring" />
+        </div>
+        <div className="loader-text">SkillNova Studio</div>
+      </div>
+    );
+  }
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
@@ -181,8 +203,19 @@ function DashboardRedirect() {
 }
 
 function RequireRole({ allowedRoles, children }) {
-  const { isAuthenticated, userRole } = useAuth();
+  const { isAuthenticated, authLoading, userRole } = useAuth();
   const location = useLocation();
+  if (authLoading) {
+    return (
+      <div className="app-loader" role="status" aria-label="Checking session">
+        <div className="loader-orbit">
+          <div className="loader-ring" />
+          <div className="loader-ring" />
+        </div>
+        <div className="loader-text">Verifying Session</div>
+      </div>
+    );
+  }
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
@@ -225,7 +258,7 @@ function AppLayout() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/home" element={<Navigate to="/" replace />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<RoleSelection />} />
           <Route path="/login/student" element={<StudentLogin />} />
           <Route path="/login/instructor" element={<InstructorLogin />} />
           <Route path="/login/admin" element={<AdminLogin />} />

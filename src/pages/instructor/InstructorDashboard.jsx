@@ -376,9 +376,6 @@ export default function InstructorDashboard({
                   <p>Manage courses, review student work, and track engagement metrics.</p>
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span className="sn-demo-pill">
-                    <FiInfo /> Sample demo metrics (localStorage)
-                  </span>
                   <Button
                     variant="primary"
                     size="sm"
@@ -1098,7 +1095,7 @@ export default function InstructorDashboard({
                 onSubmit={(e) => {
                   e.preventDefault();
                   writeLS(STORAGE_KEYS.SETTINGS, settings);
-                  addToast('Instructor settings saved to localStorage.', 'success');
+                  addToast('Instructor settings saved.', 'success');
                 }}
               >
                 <div className="form-group">

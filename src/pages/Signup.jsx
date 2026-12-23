@@ -70,6 +70,7 @@ export default function Signup() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const strength = useMemo(() => getPasswordStrength(form.password), [form.password]);
   const passwordsMatch =
@@ -98,23 +99,25 @@ export default function Signup() {
     setErrors((prev) => ({ ...prev, [field]: err }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError('');
     if (!validate()) return;
 
-    const result = signup({
+    setSubmitting(true);
+    const result = await signup({
       fullName: form.fullName,
       email: form.email,
       password: form.password,
     });
+    setSubmitting(false);
 
     if (!result.ok) {
       setSubmitError(result.error);
       return;
     }
 
-    navigate('/student/dashboard', { replace: true });
+    navigate(result.redirectTo || '/student/dashboard', { replace: true });
   };
 
   return (
@@ -138,7 +141,7 @@ export default function Signup() {
           </div>
 
           <div style={{ color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-            Phase 1 Frontend · Instant local studio workspace (demo auth only)
+            Create your Student account · Instant access to SkillNova courses
           </div>
         </div>
 
@@ -328,8 +331,8 @@ export default function Signup() {
                 )}
               </div>
 
-              <Button type="submit" variant="primary" size="lg" block>
-                Create Account <FiArrowRight />
+              <Button type="submit" variant="primary" size="lg" block disabled={submitting}>
+                {submitting ? 'Creating Account...' : 'Create Account'} <FiArrowRight />
               </Button>
             </form>
 
