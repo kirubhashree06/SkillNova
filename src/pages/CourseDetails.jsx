@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   FiArrowLeft,
@@ -11,9 +11,12 @@ import {
   FiPlay,
   FiAward,
   FiArrowRight,
+  FiAlertCircle,
 } from 'react-icons/fi';
 import { COURSES } from '../data/courses';
 import { useAuth } from '../context/AuthContext';
+import { courseService } from '../services/courseService';
+import { studentService } from '../services/studentService';
 import ProgressBar from '../components/ProgressBar';
 import Button from '../components/Button';
 
@@ -26,9 +29,84 @@ export default function CourseDetails() {
     enrollCourse,
     getCourseProgress,
     isLessonCompleted,
+    addToast,
   } = useAuth();
 
-  const course = COURSES.find((c) => c.id === courseId);
+  const localCourse = COURSES.find((c) => c.id === courseId) || null;
+  const [course, setCourse] = useState(localCourse);
+  const [loading, setLoading] = useState(!localCourse);
+  const [apiError, setApiError] = useState('');
+  const [enrolling, setEnrolling] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const isNumericId = /^\d+$/.test(String(courseId || ''));
+    if (!isNumericId) {
+      setCourse(localCourse);
+      setLoading(false);
+      return undefined;
+    }
+    setLoading(true);
+    setApiError('');
+    (async () => {
+      try {
+        const detail = await courseService.getCourseDetail(courseId);
+        if (!active || !detail?.course) return;
+        const dto = detail.course;
+        const lessons = Array.isArray(detail.lessons)
+          ? detail.lessons.map((l) => ({
+              id: String(l.id),
+              title: l.title,
+              duration: l.duration || '10:00',
+              description: l.description || '',
+              videoUrl: l.videoUrl || '',
+            }))
+          : [];
+        setCourse({
+          id: String(dto.id),
+          title: dto.title,
+          category: dto.categoryName || 'Animation',
+          level: dto.level || 'Beginner',
+          duration: dto.duration || 'Self-paced',
+          thumbnail: dto.thumbnail || '/assets/course-2d.jpg',
+          rating: 4.8,
+          students: Number(dto.enrollmentCount || 0),
+          instructor: dto.instructorName || 'SkillNova Instructor',
+          instructorInitials: (dto.instructorName || 'SN')
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((p) => p[0].toUpperCase())
+            .join(''),
+          description: dto.description || '',
+          shortDesc: dto.shortDescription || '',
+          outcomes: [],
+          lessons,
+          source: 'api',
+        });
+      } catch (err) {
+        if (active) setApiError(err?.message || 'Unable to load course details from server.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [courseId, localCourse]);
+
+  if (loading) {
+    return (
+      <div className="page-shell">
+        <div className="container" style={{ padding: '96px 24px', textAlign: 'center' }}>
+          <div className="glass-card empty-state" role="status">
+            <h2>Loading course...</h2>
+            <p style={{ color: 'var(--text-secondary)' }}>Fetching syllabus and course metadata.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!course) {
     return (
@@ -37,7 +115,7 @@ export default function CourseDetails() {
           <div className="glass-card empty-state">
             <h2>Course Not Found</h2>
             <p style={{ color: 'var(--text-secondary)' }}>
-              The animation course you are looking for does not exist or has moved.
+              {apiError || 'The animation course you are looking for does not exist or has moved.'}
             </p>
             <Button variant="primary" to="/courses">
               Back to Courses
@@ -51,14 +129,26 @@ export default function CourseDetails() {
   const enrolled = isEnrolled(course.id);
   const progress = getCourseProgress(course.id);
 
-  const handleEnrollOrContinue = () => {
+  const handleEnrollOrContinue = async () => {
     if (!isAuthenticated) {
-      enrollCourse(course.id);
-      navigate('/login', { state: { from: `/courses/${course.id}` } });
+      navigate('/login/student', { state: { from: `/courses/${course.id}` } });
       return;
     }
     if (!enrolled) {
-      enrollCourse(course.id);
+      setEnrolling(true);
+      setApiError('');
+      try {
+        if (course.source === 'api' && /^\d+$/.test(String(course.id))) {
+          await studentService.enroll(course.id);
+          addToast?.(`Enrolled in "${course.title}"!`, 'success');
+        }
+        enrollCourse(course.id);
+      } catch (err) {
+        setApiError(err?.message || 'Unable to complete enrollment right now.');
+        setEnrolling(false);
+        return;
+      }
+      setEnrolling(false);
     }
     navigate(`/learning/${course.id}`);
   };
@@ -273,8 +363,14 @@ export default function CourseDetails() {
               </div>
             </div>
 
-            <Button variant={enrolled ? 'lime' : 'primary'} size="lg" block onClick={handleEnrollOrContinue}>
-              {enrolled ? 'Resume Course' : 'Enroll Now'} <FiArrowRight />
+            {apiError && (
+              <div className="form-alert error" role="alert" style={{ marginBottom: 12 }}>
+                <FiAlertCircle style={{ flexShrink: 0 }} />
+                <span>{apiError}</span>
+              </div>
+            )}
+            <Button variant={enrolled ? 'lime' : 'primary'} size="lg" block disabled={enrolling} onClick={handleEnrollOrContinue}>
+              {enrolling ? 'Enrolling...' : enrolled ? 'Resume Course' : 'Enroll Now'} <FiArrowRight />
             </Button>
             <p style={{ textAlign: 'center', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               Track your lesson progress and personal notes inside your workspace
