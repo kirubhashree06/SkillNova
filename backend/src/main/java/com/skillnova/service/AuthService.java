@@ -122,6 +122,20 @@ public class AuthService {
         return DtoMapper.toUserSummary(user);
     }
 
+    @Transactional
+    public void changePassword(Long userId, PasswordChangeRequest req) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new UnauthorizedException("User not found."));
+        if (!passwordEncoder.matches(req.currentPassword(), user.getPassword())) {
+            throw new BadRequestException("Current password is incorrect.");
+        }
+        if (passwordEncoder.matches(req.newPassword(), user.getPassword())) {
+            throw new BadRequestException("New password must be different from your current password.");
+        }
+        user.setPassword(passwordEncoder.encode(req.newPassword()));
+        userRepository.save(user);
+    }
+
     private AuthTokensResult issueTokens(User user) {
         String accessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail(), user.getRole());
         byte[] randomBytes = new byte[48];
