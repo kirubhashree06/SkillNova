@@ -109,6 +109,13 @@ public class StudentController {
             .body(ApiResponse.ok("Quiz submitted", studentService.submitQuizAttempt(principal.getId(), quizId, request)));
     }
 
+    @GetMapping("/quizzes/attempts")
+    public ResponseEntity<ApiResponse<List<QuizAttemptDto>>> getQuizAttempts(
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok("Quiz attempt history retrieved", studentService.getQuizAttempts(principal.getId())));
+    }
+
     @GetMapping("/certificates")
     public ResponseEntity<ApiResponse<List<CertificateDto>>> getCertificates(@AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.ok(ApiResponse.ok("Certificates retrieved", studentService.getCertificates(principal.getId())));
