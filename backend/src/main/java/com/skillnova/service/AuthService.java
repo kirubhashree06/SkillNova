@@ -116,6 +116,11 @@ public class AuthService {
         });
     }
 
+    @Transactional
+    public int cleanupExpiredOrRevokedTokens() {
+        return refreshTokenRepository.deleteExpiredOrRevoked(LocalDateTime.now());
+    }
+
     public UserSummary getCurrentUser(Long userId) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new UnauthorizedException("User not found."));
