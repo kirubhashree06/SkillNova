@@ -245,6 +245,25 @@ public class StudentService {
         );
     }
 
+    public List<SubmissionDto> getMySubmissions(Long studentId) {
+        return submissionRepository.findByStudentIdOrderBySubmittedAtDesc(studentId).stream()
+            .map(s -> new SubmissionDto(
+                s.getId(),
+                s.getAssignment().getId(),
+                s.getAssignment().getTitle(),
+                s.getStudent().getId(),
+                s.getStudent().getFullName(),
+                s.getSubmissionText(),
+                s.getAttachmentUrl(),
+                s.getMarks(),
+                s.getFeedback(),
+                s.getStatus(),
+                s.getSubmittedAt(),
+                s.getGradedAt()
+            ))
+            .toList();
+    }
+
     public List<QuizStudentDto> getQuizzes(Long studentId) {
         List<Long> courseIds = enrollmentRepository.findByStudentIdOrderByEnrolledAtDesc(studentId)
             .stream().map(e -> e.getCourse().getId()).toList();
