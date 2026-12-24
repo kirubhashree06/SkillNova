@@ -76,6 +76,15 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("Current user", authService.getCurrentUser(principal.getId())));
     }
 
+    @PutMapping("/password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @Valid @RequestBody PasswordChangeRequest request
+    ) {
+        authService.changePassword(principal.getId(), request);
+        return ResponseEntity.ok(ApiResponse.ok("Password updated successfully", null));
+    }
+
     private ResponseCookie buildRefreshCookie(String token) {
         return ResponseCookie.from(REFRESH_COOKIE_NAME, token)
             .httpOnly(true)
