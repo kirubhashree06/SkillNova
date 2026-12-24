@@ -28,6 +28,7 @@ public class StudentService {
     private final QuizRepository quizRepository;
     private final QuizAttemptRepository quizAttemptRepository;
     private final CertificateRepository certificateRepository;
+    private final InstructorApplicationRepository applicationRepository;
 
     public StudentService(
         UserRepository userRepository,
@@ -39,7 +40,8 @@ public class StudentService {
         AssignmentSubmissionRepository submissionRepository,
         QuizRepository quizRepository,
         QuizAttemptRepository quizAttemptRepository,
-        CertificateRepository certificateRepository
+        CertificateRepository certificateRepository,
+        InstructorApplicationRepository applicationRepository
     ) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
@@ -51,6 +53,7 @@ public class StudentService {
         this.quizRepository = quizRepository;
         this.quizAttemptRepository = quizAttemptRepository;
         this.certificateRepository = certificateRepository;
+        this.applicationRepository = applicationRepository;
     }
 
     public Map<String, Object> getDashboard(Long studentId) {
@@ -302,6 +305,36 @@ public class StudentService {
                 c.getCertificateNumber(), c.getCertificateUrl(), c.getIssuedAt()
             ))
             .toList();
+    }
+
+    public List<InstructorApplicationDto> getMyInstructorApplications(Long studentId) {
+        return applicationRepository.findByUserIdOrderByAppliedAtDesc(studentId).stream()
+            .map(a -> new InstructorApplicationDto(
+                a.getId(), a.getUser().getId(), a.getUser().getFullName(), a.getUser().getEmail(),
+                a.getQualification(), a.getExperience(), a.getSpecialization(),
+                a.getApplicationStatus(), a.getAdminFeedback(), a.getAppliedAt(), a.getReviewedAt()
+            ))
+            .toList();
+    }
+
+    @Transactional
+    public InstructorApplicationDto submitInstructorApplication(Long studentId, InstructorApplicationRequest req) {
+        User student = getUser(studentId);
+        if (applicationRepository.existsByUserIdAndApplicationStatus(studentId, ApplicationStatus.PENDING)) {
+            throw new BadRequestException("You already have a pending instructor application.");
+        }
+        InstructorApplication app = new InstructorApplication();
+        app.setUser(student);
+        app.setQualification(req.qualification().trim());
+        app.setExperience(req.experience().trim());
+        app.setSpecialization(req.specialization().trim());
+        app.setApplicationStatus(ApplicationStatus.PENDING);
+        InstructorApplication saved = applicationRepository.save(app);
+        return new InstructorApplicationDto(
+            saved.getId(), student.getId(), student.getFullName(), student.getEmail(),
+            saved.getQualification(), saved.getExperience(), saved.getSpecialization(),
+            saved.getApplicationStatus(), saved.getAdminFeedback(), saved.getAppliedAt(), saved.getReviewedAt()
+        );
     }
 
     private User getUser(Long id) {

@@ -113,4 +113,20 @@ public class StudentController {
     public ResponseEntity<ApiResponse<List<CertificateDto>>> getCertificates(@AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.ok(ApiResponse.ok("Certificates retrieved", studentService.getCertificates(principal.getId())));
     }
+
+    @GetMapping("/instructor-applications")
+    public ResponseEntity<ApiResponse<List<InstructorApplicationDto>>> getMyInstructorApplications(
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok("Applications retrieved", studentService.getMyInstructorApplications(principal.getId())));
+    }
+
+    @PostMapping("/instructor-applications")
+    public ResponseEntity<ApiResponse<InstructorApplicationDto>> submitInstructorApplication(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @Valid @RequestBody InstructorApplicationRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.ok("Instructor application submitted", studentService.submitInstructorApplication(principal.getId(), request)));
+    }
 }
