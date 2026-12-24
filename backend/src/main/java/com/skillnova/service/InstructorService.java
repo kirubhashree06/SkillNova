@@ -127,12 +127,19 @@ public class InstructorService {
     @Transactional
     public LessonDto addLesson(Long instructorId, Long courseId, LessonRequest req) {
         Course c = getOwnedCourse(instructorId, courseId);
+        int order = req.lessonOrder() == null ? (int) lessonRepository.countByCourseId(courseId) + 1 : req.lessonOrder();
+        if (order < 1) {
+            throw new BadRequestException("Lesson order must be a positive number (1 or greater).");
+        }
+        if (lessonRepository.existsByCourseIdAndLessonOrder(courseId, order)) {
+            throw new BadRequestException("A lesson with order " + order + " already exists in this course.");
+        }
         Lesson l = new Lesson();
         l.setCourse(c);
         l.setTitle(req.title().trim());
         l.setDescription(req.description());
         l.setVideoUrl(req.videoUrl());
-        l.setLessonOrder(req.lessonOrder() == null ? (int) lessonRepository.countByCourseId(courseId) + 1 : req.lessonOrder());
+        l.setLessonOrder(order);
         l.setDuration(req.duration());
         return DtoMapper.toLessonDto(lessonRepository.save(l));
     }
@@ -144,10 +151,18 @@ public class InstructorService {
         if (!l.getCourse().getInstructor().getId().equals(instructorId)) {
             throw new ForbiddenException("You do not own this lesson's course.");
         }
+        if (req.lessonOrder() != null) {
+            if (req.lessonOrder() < 1) {
+                throw new BadRequestException("Lesson order must be a positive number (1 or greater).");
+            }
+            if (lessonRepository.existsByCourseIdAndLessonOrderAndIdNot(l.getCourse().getId(), req.lessonOrder(), lessonId)) {
+                throw new BadRequestException("A lesson with order " + req.lessonOrder() + " already exists in this course.");
+            }
+            l.setLessonOrder(req.lessonOrder());
+        }
         l.setTitle(req.title().trim());
         l.setDescription(req.description());
         l.setVideoUrl(req.videoUrl());
-        if (req.lessonOrder() != null) l.setLessonOrder(req.lessonOrder());
         l.setDuration(req.duration());
         return DtoMapper.toLessonDto(lessonRepository.save(l));
     }
