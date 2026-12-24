@@ -7,12 +7,21 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class FileStorageService {
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("png", "jpg", "jpeg", "webp", "pdf", "zip");
+    private static final Map<String, Set<String>> ALLOWED_MIME_TYPES = Map.of(
+        "png", Set.of("image/png"),
+        "jpg", Set.of("image/jpeg", "image/jpg"),
+        "jpeg", Set.of("image/jpeg", "image/jpg"),
+        "webp", Set.of("image/webp"),
+        "pdf", Set.of("application/pdf"),
+        "zip", Set.of("application/zip", "application/x-zip-compressed", "application/octet-stream")
+    );
     private static final long MAX_BYTES = 10L * 1024L * 1024L;
     private final Path uploadRoot;
 
@@ -37,6 +46,14 @@ public class FileStorageService {
         String ext = dot >= 0 ? original.substring(dot + 1).toLowerCase() : "";
         if (!ALLOWED_EXTENSIONS.contains(ext)) {
             throw new BadRequestException("Unsupported file type. Allowed: " + ALLOWED_EXTENSIONS);
+        }
+        String contentType = file.getContentType();
+        if (contentType != null && !contentType.isBlank()) {
+            String normalizedMime = contentType.split(";")[0].trim().toLowerCase();
+            Set<String> validMimes = ALLOWED_MIME_TYPES.getOrDefault(ext, Set.of());
+            if (!validMimes.contains(normalizedMime)) {
+                throw new BadRequestException("File MIME type '" + normalizedMime + "' does not match extension '." + ext + "'.");
+            }
         }
 
         String safeFolder = folder.replaceAll("[^a-zA-Z0-9_-]", "");
