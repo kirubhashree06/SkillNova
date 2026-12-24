@@ -12,6 +12,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -44,5 +45,22 @@ public class MessageController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(ApiResponse.ok("Message sent", messageService.send(principal.getId(), request)));
+    }
+
+    @GetMapping("/unread-count")
+    public ResponseEntity<ApiResponse<Map<String, Long>>> getUnreadCount(@AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(
+            ApiResponse.ok("Unread count retrieved", Map.of("unreadCount", messageService.getUnreadCount(principal.getId())))
+        );
+    }
+
+    @PatchMapping("/{messageId}/read")
+    public ResponseEntity<ApiResponse<MessageDto>> markAsRead(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PathVariable Long messageId
+    ) {
+        return ResponseEntity.ok(
+            ApiResponse.ok("Message marked as read", messageService.markAsRead(principal.getId(), messageId))
+        );
     }
 }

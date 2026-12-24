@@ -4,6 +4,7 @@ import com.skillnova.dto.LearningDtos.MessageDto;
 import com.skillnova.dto.LearningDtos.MessageRequest;
 import com.skillnova.entity.Message;
 import com.skillnova.entity.User;
+import com.skillnova.exception.ForbiddenException;
 import com.skillnova.exception.ResourceNotFoundException;
 import com.skillnova.repository.MessageRepository;
 import com.skillnova.repository.UserRepository;
@@ -40,6 +41,21 @@ public class MessageService {
         m.setSender(sender);
         m.setReceiver(receiver);
         m.setMessageText(req.messageText().trim());
+        return toDto(messageRepository.save(m));
+    }
+
+    public long getUnreadCount(Long userId) {
+        return messageRepository.countByReceiverIdAndReadFalse(userId);
+    }
+
+    @Transactional
+    public MessageDto markAsRead(Long userId, Long messageId) {
+        Message m = messageRepository.findById(messageId)
+            .orElseThrow(() -> new ResourceNotFoundException("Message not found."));
+        if (!m.getReceiver().getId().equals(userId)) {
+            throw new ForbiddenException("Only the recipient can mark this message as read.");
+        }
+        m.setRead(true);
         return toDto(messageRepository.save(m));
     }
 
