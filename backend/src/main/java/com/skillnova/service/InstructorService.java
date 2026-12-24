@@ -113,6 +113,12 @@ public class InstructorService {
     @Transactional
     public void deleteCourse(Long instructorId, Long courseId) {
         Course c = getOwnedCourse(instructorId, courseId);
+        long enrolledCount = enrollmentRepository.countByCourseId(courseId);
+        if (enrolledCount > 0) {
+            throw new BadRequestException(
+                "Cannot delete this course because " + enrolledCount + " student(s) are enrolled. Archive it instead."
+            );
+        }
         courseRepository.delete(c);
     }
 
