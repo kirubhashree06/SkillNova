@@ -1,6 +1,7 @@
 package com.skillnova;
 
 import com.skillnova.dto.AuthDtos.LoginRequest;
+import com.skillnova.dto.AuthDtos.PasswordChangeRequest;
 import com.skillnova.dto.AuthDtos.RegisterRequest;
 import com.skillnova.entity.AccountStatus;
 import com.skillnova.entity.RefreshToken;
@@ -121,6 +122,38 @@ class AuthServiceTest {
 
         assertEquals(Role.INSTRUCTOR, result.response().user().role());
         assertTrue(jwtTokenProvider.validateToken(result.response().accessToken()));
+    }
+
+    @Test
+    void changePasswordUpdatesHashWhenCurrentMatches() {
+        User user = buildUser(10L, "demo@skillnova.io", Role.STUDENT, AccountStatus.ACTIVE);
+        when(userRepository.findById(10L)).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        authService.changePassword(10L, new PasswordChangeRequest("SkillNova123", "NewPass456"));
+
+        assertTrue(passwordEncoder.matches("NewPass456", user.getPassword()));
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void changePasswordRejectsWrongCurrentPassword() {
+        User user = buildUser(11L, "demo@skillnova.io", Role.STUDENT, AccountStatus.ACTIVE);
+        when(userRepository.findById(11L)).thenReturn(Optional.of(user));
+
+        assertThrows(BadRequestException.class, () ->
+            authService.changePassword(11L, new PasswordChangeRequest("WrongOldPass", "NewPass456"))
+        );
+    }
+
+    @Test
+    void changePasswordRejectsSameAsCurrent() {
+        User user = buildUser(12L, "demo@skillnova.io", Role.STUDENT, AccountStatus.ACTIVE);
+        when(userRepository.findById(12L)).thenReturn(Optional.of(user));
+
+        assertThrows(BadRequestException.class, () ->
+            authService.changePassword(12L, new PasswordChangeRequest("SkillNova123", "SkillNova123"))
+        );
     }
 
     private User buildUser(Long id, String email, Role role, AccountStatus status) {
