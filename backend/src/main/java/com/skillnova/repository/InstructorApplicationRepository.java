@@ -8,5 +8,7 @@ import java.util.List;
 
 public interface InstructorApplicationRepository extends JpaRepository<InstructorApplication, Long> {
     List<InstructorApplication> findAllByOrderByAppliedAtDesc();
+    List<InstructorApplication> findByUserIdOrderByAppliedAtDesc(Long userId);
+    boolean existsByUserIdAndApplicationStatus(Long userId, ApplicationStatus status);
     long countByApplicationStatus(ApplicationStatus status);
 }

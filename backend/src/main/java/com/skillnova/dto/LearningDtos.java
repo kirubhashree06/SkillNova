@@ -193,6 +193,12 @@ public class LearningDtos {
         NotificationType notificationType
     ) {}
 
+    public record InstructorApplicationRequest(
+        @NotBlank(message = "Qualification is required") String qualification,
+        @NotBlank(message = "Experience is required") String experience,
+        @NotBlank(message = "Specialization is required") String specialization
+    ) {}
+
     public record InstructorApplicationDto(
         Long id,
         Long userId,
