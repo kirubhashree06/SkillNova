@@ -312,6 +312,22 @@ public class StudentService {
         );
     }
 
+    public List<QuizAttemptDto> getQuizAttempts(Long studentId) {
+        return quizAttemptRepository.findByStudentIdOrderByAttemptedAtDesc(studentId).stream()
+            .map(a -> new QuizAttemptDto(
+                a.getId(),
+                a.getQuiz().getId(),
+                a.getQuiz().getTitle(),
+                a.getStudent().getId(),
+                a.getStudent().getFullName(),
+                a.getScore(),
+                a.getTotalMarks(),
+                a.getAttemptedAt(),
+                a.getCompletedAt()
+            ))
+            .toList();
+    }
+
     public List<CertificateDto> getCertificates(Long studentId) {
         return certificateRepository.findByStudentIdOrderByIssuedAtDesc(studentId).stream()
             .map(c -> new CertificateDto(
