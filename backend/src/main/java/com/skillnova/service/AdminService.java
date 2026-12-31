@@ -188,7 +188,13 @@ public class AdminService {
     }
 
     public List<EnrollmentDto> listEnrollments() {
+        return listEnrollments(null, null);
+    }
+
+    public List<EnrollmentDto> listEnrollments(Long courseId, EnrollmentStatus status) {
         return enrollmentRepository.findAll().stream()
+            .filter(e -> courseId == null || e.getCourse().getId().equals(courseId))
+            .filter(e -> status == null || e.getEnrollmentStatus() == status)
             .map(e -> {
                 long total = lessonRepository.countByCourseId(e.getCourse().getId());
                 long done = progressRepository.countByStudentIdAndLessonCourseIdAndCompletedTrue(e.getStudent().getId(), e.getCourse().getId());

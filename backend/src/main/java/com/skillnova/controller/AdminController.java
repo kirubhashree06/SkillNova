@@ -129,8 +129,11 @@ public class AdminController {
     }
 
     @GetMapping("/enrollments")
-    public ResponseEntity<ApiResponse<List<EnrollmentDto>>> listEnrollments() {
-        return ResponseEntity.ok(ApiResponse.ok("Enrollments retrieved", adminService.listEnrollments()));
+    public ResponseEntity<ApiResponse<List<EnrollmentDto>>> listEnrollments(
+        @RequestParam(required = false) Long courseId,
+        @RequestParam(required = false) EnrollmentStatus status
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok("Enrollments retrieved", adminService.listEnrollments(courseId, status)));
     }
 
     @GetMapping("/reports")
