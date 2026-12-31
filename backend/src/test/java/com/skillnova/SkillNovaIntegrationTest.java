@@ -55,11 +55,14 @@ class SkillNovaIntegrationTest {
     @Test
     void protectedRoutesRejectUnauthenticatedRequests() throws Exception {
         mockMvc.perform(get("/api/admin/dashboard"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.success").value(false));
         mockMvc.perform(get("/api/instructors/dashboard"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.success").value(false));
         mockMvc.perform(get("/api/students/dashboard"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.success").value(false));
     }
 
     @Test
